@@ -55,6 +55,32 @@ en.tt_open, fr.tt_open           = "Click: open the window", "Clic : ouvrir la f
 en.tt_pause, fr.tt_pause         = "Right-click: pause / resume", "Clic droit : pause / reprise"
 en.tt_drag, fr.tt_drag           = "Drag: move", "Glisser : déplacer"
 
+
+-- Onglet Options -------------------------------------------------------------
+en.tab_options, fr.tab_options   = "Options", "Options"
+en.opt_language, fr.opt_language = "LANGUAGE", "LANGUE"
+en.opt_auto, fr.opt_auto         = "Auto", "Auto"
+en.opt_theme, fr.opt_theme       = "THEME", "THÈME"
+en.th_night, fr.th_night         = "Night", "Nuit"
+en.th_honey, fr.th_honey         = "Honey", "Miel"
+en.th_slate, fr.th_slate         = "Slate", "Ardoise"
+en.th_light, fr.th_light         = "Light", "Clair"
+en.opt_size, fr.opt_size         = "WINDOW SIZE", "TAILLE DE LA FENÊTRE"
+en.opt_goal, fr.opt_goal         = "GOAL  (gold, name)", "OBJECTIF  (or, nom)"
+en.opt_ok, fr.opt_ok             = "OK", "OK"
+en.opt_data, fr.opt_data         = "DATA", "DONNÉES"
+en.opt_source, fr.opt_source     = "AUCTION HOUSE PRICE SOURCE", "SOURCE DU PRIX HV"
+en.opt_tsm, fr.opt_tsm           = "TSM PRICE  (name or formula)", "PRIX TSM  (nom ou formule)"
+en.opt_fee, fr.opt_fee           = "AUCTION HOUSE FEE", "COMMISSION HV"
+en.opt_t_auto, fr.opt_t_auto     = "Start on the first loot", "Démarrer au premier butin"
+en.opt_t_rest, fr.opt_t_rest     = "Pause in rested areas", "Pause en zone de repos"
+en.opt_t_recv, fr.opt_t_recv     = "Count received items", "Compter les objets reçus"
+en.opt_t_bar, fr.opt_t_bar       = "Show the mini bar", "Afficher la mini-barre"
+en.c_theme_set, fr.c_theme_set   = "theme: %s", "thème : %s"
+en.c_theme_example, fr.c_theme_example = "example: /hl theme honey  (night, honey, slate, light)", "exemple : /hl theme miel  (nuit, miel, ardoise, clair)"
+en.c_size_set, fr.c_size_set     = "size: %s", "taille : %s"
+en.c_size_example, fr.c_size_example = "example: /hl size 1.2  (from 0.8 to 1.5)", "exemple : /hl taille 1.2  (de 0.8 à 1.5)"
+
 -- Commandes -----------------------------------------------------------------
 en.word_on, fr.word_on           = "on", "activé"
 en.word_off, fr.word_off         = "off", "désactivé"
@@ -97,6 +123,7 @@ en.help = [[commands (French commands work too):
   |cffffd133/hl rest on|off|r  auto-pause in rested areas
   |cffffd133/hl received on|off|r  also count "received" items (quests, purchases)
   |cffffd133/hl status|r  check the price sources
+  |cffffd133/hl theme honey|r  night, honey, slate or light  |cffffd133/hl size 1.2|r  window size
   |cffffd133/hl version|r  show the addon version
   |cffffd133/hl lang en|fr|auto|r  language]]
 
@@ -112,6 +139,7 @@ fr.help = [[commandes (les commandes en anglais marchent aussi) :
   |cffffd133/hl repos on|off|r  pause auto en zone de repos
   |cffffd133/hl recus on|off|r  compter aussi les objets "reçus" (quêtes, achats)
   |cffffd133/hl etat|r  vérifie les sources de prix
+  |cffffd133/hl theme miel|r  nuit, miel, ardoise ou clair  |cffffd133/hl taille 1.2|r  taille de la fenêtre
   |cffffd133/hl version|r  affiche la version de l'addon
   |cffffd133/hl langue fr|en|auto|r  langue]]
 

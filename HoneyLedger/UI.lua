@@ -6,21 +6,64 @@ ns.UI = UI
 local Util, Stats, Session, Items, L = ns.Util, ns.Stats, ns.Session, ns.Items, ns.L
 
 ---------------------------------------------------------------------------
--- Style
+-- Thèmes : une palette = un jeu de couleurs. Tout ce qui est dessiné est
+-- enregistré avec le NOM d'une couleur ("bg", "accent"...), ce qui permet de
+-- changer de thème en direct (Paint recolore tout).
+---------------------------------------------------------------------------
+local THEMES = {
+    night = {
+        bg = { 0.050, 0.055, 0.070, 0.97 }, panel = { 0.090, 0.100, 0.125 }, line = { 0.170, 0.190, 0.230 },
+        accent = { 1.00, 0.82, 0.20 }, text = { 0.92, 0.93, 0.95 }, muted = { 0.52, 0.56, 0.63 },
+        good = { 0.35, 0.85, 0.50 }, warn = { 0.96, 0.62, 0.30 }, bad = { 0.95, 0.40, 0.40 },
+    },
+    honey = {
+        bg = { 0.075, 0.055, 0.035, 0.97 }, panel = { 0.130, 0.095, 0.055 }, line = { 0.300, 0.215, 0.105 },
+        accent = { 1.00, 0.74, 0.15 }, text = { 0.96, 0.92, 0.84 }, muted = { 0.64, 0.55, 0.42 },
+        good = { 0.55, 0.85, 0.40 }, warn = { 0.96, 0.55, 0.25 }, bad = { 0.95, 0.40, 0.35 },
+    },
+    slate = {
+        bg = { 0.040, 0.060, 0.090, 0.97 }, panel = { 0.070, 0.100, 0.150 }, line = { 0.140, 0.200, 0.280 },
+        accent = { 0.35, 0.80, 0.95 }, text = { 0.90, 0.94, 0.98 }, muted = { 0.50, 0.58, 0.68 },
+        good = { 0.35, 0.85, 0.55 }, warn = { 0.96, 0.65, 0.30 }, bad = { 0.95, 0.42, 0.42 },
+    },
+    light = {
+        bg = { 0.94, 0.93, 0.90, 0.98 }, panel = { 1.00, 1.00, 1.00 }, line = { 0.80, 0.78, 0.72 },
+        accent = { 0.74, 0.46, 0.04 }, text = { 0.12, 0.12, 0.14 }, muted = { 0.40, 0.40, 0.45 },
+        good = { 0.10, 0.55, 0.25 }, warn = { 0.80, 0.42, 0.05 }, bad = { 0.80, 0.20, 0.20 },
+    },
+}
+local THEME_ORDER = { "night", "honey", "slate", "light" }
+
+local C = {}  -- palette active (remplie par SetTheme)
+local function SetTheme(name)
+    local t = THEMES[name] or THEMES.night
+    for k, v in pairs(t) do C[k] = v end
+end
+SetTheme("night")
+
+local reg = { back = {}, text = {}, tex = {} }
+
+local function Paint()
+    for _, r in ipairs(reg.back) do
+        local b, l = C[r[2]], C[r[3]]
+        r[1]:SetBackdropColor(b[1], b[2], b[3], b[4] or 1)
+        r[1]:SetBackdropBorderColor(l[1], l[2], l[3], l[4] or 1)
+    end
+    for _, r in ipairs(reg.text) do
+        local c = C[r[2]]
+        r[1]:SetTextColor(c[1], c[2], c[3])
+    end
+    for _, r in ipairs(reg.tex) do
+        local c = C[r[2]]
+        r[1]:SetColorTexture(c[1], c[2], c[3], r[3] or 1)
+    end
+end
+
+---------------------------------------------------------------------------
+-- Éléments de base
 ---------------------------------------------------------------------------
 local FONT = STANDARD_TEXT_FONT
 local WHITE = "Interface\\Buttons\\WHITE8X8"
-local C = {
-    bg    = { 0.050, 0.055, 0.070, 0.97 },
-    panel = { 0.090, 0.100, 0.125, 1.00 },
-    line  = { 0.170, 0.190, 0.230, 1.00 },
-    gold  = { 1.00, 0.82, 0.20 },
-    text  = { 0.92, 0.93, 0.95 },
-    muted = { 0.52, 0.56, 0.63 },
-    good  = { 0.35, 0.85, 0.50 },
-    warn  = { 0.96, 0.62, 0.30 },
-    bad   = { 0.95, 0.40, 0.40 },
-}
 
 local W, H, PAD = 480, 486, 14
 local ROW_W = W - 2 * PAD
@@ -29,19 +72,32 @@ local METRICS = {
     { key = "hv",   lk = "m_hv",   dk = "m_hv_d",   w = 40 },
     { key = "best", lk = "m_best", dk = "m_best_d", w = 56 },
 }
-local TABS = { { "session", "tab_session" }, { "spots", "tab_spots" }, { "history", "tab_history" } }
+local TABS = {
+    { "session", "tab_session" }, { "spots", "tab_spots" },
+    { "history", "tab_history" }, { "options", "tab_options" },
+}
 
-local function Backdrop(f, bg, border)
+local function Backdrop(f, bgKey, borderKey)
     f:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
-    f:SetBackdropColor(bg[1], bg[2], bg[3], bg[4] or 1)
-    f:SetBackdropBorderColor(border[1], border[2], border[3], border[4] or 1)
+    reg.back[#reg.back + 1] = { f, bgKey, borderKey }
+    local b, l = C[bgKey], C[borderKey]
+    f:SetBackdropColor(b[1], b[2], b[3], b[4] or 1)
+    f:SetBackdropBorderColor(l[1], l[2], l[3], l[4] or 1)
 end
 
-local function Text(parent, size, color, justify, outline)
+local function Tex(tex, key, alpha)
+    reg.tex[#reg.tex + 1] = { tex, key, alpha }
+    local c = C[key]
+    tex:SetColorTexture(c[1], c[2], c[3], alpha or 1)
+end
+
+local function Text(parent, size, colorKey, justify, outline)
     local fs = parent:CreateFontString(nil, "OVERLAY")
     fs:SetFont(FONT, size, outline and "OUTLINE" or "")
-    color = color or C.text
-    fs:SetTextColor(color[1], color[2], color[3])
+    colorKey = colorKey or "text"
+    reg.text[#reg.text + 1] = { fs, colorKey }
+    local c = C[colorKey]
+    fs:SetTextColor(c[1], c[2], c[3])
     fs:SetJustifyH(justify or "LEFT")
     return fs
 end
@@ -49,21 +105,21 @@ end
 local function Button(parent, label, w, h, onClick)
     local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
     b:SetSize(w, h)
-    Backdrop(b, C.panel, C.line)
-    b.text = Text(b, 11, C.text, "CENTER")
+    Backdrop(b, "panel", "line")
+    b.text = Text(b, 11, "text", "CENTER")
     b.text:SetPoint("CENTER")
     b.text:SetText(label)
-    b:SetScript("OnEnter", function(self) self:SetBackdropBorderColor(C.gold[1], C.gold[2], C.gold[3], 1) end)
+    b:SetScript("OnEnter", function(self) local a = C.accent; self:SetBackdropBorderColor(a[1], a[2], a[3], 1) end)
     b:SetScript("OnLeave", function(self)
-        local bc = self.active and C.gold or C.line
+        local bc = self.active and C.accent or C.line
         self:SetBackdropBorderColor(bc[1], bc[2], bc[3], 1)
     end)
     b:SetScript("OnClick", onClick)
     function b:SetActive(on)
         self.active = on
-        local col = on and C.gold or C.text
+        local col = on and C.accent or C.text
         self.text:SetTextColor(col[1], col[2], col[3])
-        local bc = on and C.gold or C.line
+        local bc = on and C.accent or C.line
         self:SetBackdropBorderColor(bc[1], bc[2], bc[3], 1)
     end
     return b
@@ -92,6 +148,66 @@ local function ConfirmButton(parent, labelKey, w, h, action)
     return b
 end
 
+-- Groupe de pastilles (un seul choix possible) : langue, thème, taille...
+-- defs = { { key = ..., label = "..." ou lk = "clé de traduction", w = largeur }, ... }
+local function Chips(parent, x, y, defs, onPick, isActive)
+    local g = { buttons = {}, defs = defs }
+    local prev
+    for i, d in ipairs(defs) do
+        local b = Button(parent, d.label or L[d.lk], d.w, 20, function() onPick(d.key) end)
+        if prev then b:SetPoint("LEFT", prev, "RIGHT", 4, 0) else b:SetPoint("TOPLEFT", x, y) end
+        g.buttons[i] = b
+        prev = b
+    end
+    function g:Refresh()
+        for i, d in ipairs(self.defs) do self.buttons[i]:SetActive(isActive(d.key)) end
+    end
+    function g:Relabel()
+        for i, d in ipairs(self.defs) do if d.lk then self.buttons[i].text:SetText(L[d.lk]) end end
+    end
+    return g
+end
+
+-- Case à cocher
+local function Toggle(parent, x, y, labelKey, get, set)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(212, 20)
+    b:SetPoint("TOPLEFT", x, y)
+    b.box = CreateFrame("Frame", nil, b, "BackdropTemplate")
+    b.box:SetSize(14, 14)
+    b.box:SetPoint("LEFT", 0, 0)
+    Backdrop(b.box, "panel", "line")
+    b.tick = b.box:CreateTexture(nil, "OVERLAY")
+    b.tick:SetSize(8, 8)
+    b.tick:SetPoint("CENTER")
+    Tex(b.tick, "accent")
+    b.label = Text(b, 11, "text", "LEFT")
+    b.label:SetPoint("LEFT", b.box, "RIGHT", 8, 0)
+    b.labelKey = labelKey
+    b:SetScript("OnClick", function(self) set(not get()); self:Refresh() end)
+    function b:Refresh()
+        self.tick:SetShown(get() and true or false)
+        self.label:SetText(L[self.labelKey])
+    end
+    return b
+end
+
+-- Champ de saisie
+local function EditBox(parent, w, h, onEnter)
+    local e = CreateFrame("EditBox", nil, parent, "BackdropTemplate")
+    e:SetSize(w, h)
+    Backdrop(e, "panel", "line")
+    e:SetAutoFocus(false)
+    e:SetFont(FONT, 11, "")
+    e:SetTextInsets(6, 6, 0, 0)
+    reg.text[#reg.text + 1] = { e, "text" }
+    local c = C.text
+    e:SetTextColor(c[1], c[2], c[3])
+    e:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    e:SetScript("OnEnterPressed", function(self) self:ClearFocus(); if onEnter then onEnter(self) end end)
+    return e
+end
+
 -- Ligne avec barre de fond proportionnelle (catégories, spots, historique, objets)
 local function Row(parent, h)
     local r = CreateFrame("Frame", nil, parent)
@@ -103,13 +219,13 @@ local function Row(parent, h)
     r.icon = r:CreateTexture(nil, "ARTWORK")
     r.icon:SetSize(h - 6, h - 6)
     r.icon:SetPoint("LEFT", 6, 0)
-    r.label = Text(r, 11, C.text, "LEFT")
+    r.label = Text(r, 11, "text", "LEFT")
     r.label:SetPoint("LEFT", r.icon, "RIGHT", 7, 0)
     r.label:SetWidth(200)
     r.label:SetWordWrap(false)
-    r.value = Text(r, 11, C.text, "RIGHT")
+    r.value = Text(r, 11, "text", "RIGHT")
     r.value:SetPoint("RIGHT", -8, 0)
-    r.sub = Text(r, 10, C.muted, "RIGHT")
+    r.sub = Text(r, 10, "muted", "RIGHT")
     r.sub:SetPoint("RIGHT", r.value, "LEFT", -10, 0)
     return r
 end
@@ -136,6 +252,171 @@ local function RestorePos(f, key, default)
 end
 
 ---------------------------------------------------------------------------
+-- Réglages (partagés entre l'onglet Options et les commandes)
+---------------------------------------------------------------------------
+local function Settings() return ns.DB.settings end
+
+function UI.SetCompact(on)
+    ns.DB.ui.compactShown = on and true or false
+    if UI.compact then
+        if on then UI.compact:Show() else UI.compact:Hide() end
+    end
+    UI.RefreshCompact()
+end
+
+function UI.SetTheme(name)
+    if not THEMES[name] then return false end
+    Settings().theme = name
+    UI.ApplyTheme()
+    return true
+end
+
+function UI.SetScale(scale)
+    scale = tonumber(scale)
+    if not scale or scale < 0.8 or scale > 1.5 then return false end
+    Settings().scale = scale
+    UI.ApplyScale()
+    return true
+end
+
+function UI.ApplyTheme()
+    SetTheme(Settings().theme)
+    Paint()
+    if UI.main then
+        UI.main.reset:Rearm(false)
+        UI.main.opt.clearHist:Rearm(false)
+    end
+    UI.Refresh()
+    UI.RefreshCompact()
+end
+
+function UI.ApplyScale()
+    local s = Settings().scale or 1
+    if UI.main then UI.main:SetScale(s) end
+    if UI.compact then UI.compact:SetScale(s) end
+end
+
+local function PricesChanged()
+    ns.Prices.Flush()
+    ns.Stats.Invalidate()
+    ns.Bus:Fire("ITEMS")
+end
+
+---------------------------------------------------------------------------
+-- Onglet Options
+---------------------------------------------------------------------------
+local COL_W = 234
+
+local function BuildOptions(content, f)
+    local p = CreateFrame("Frame", nil, content)
+    p:SetAllPoints()
+    p.labels = {}
+    p.groups = {}
+    p.toggles = {}
+
+    local function Cell(col, row, labelKey)
+        local x, y = (col - 1) * COL_W, -(row - 1) * 46
+        local fs = Text(p, 10, "muted", "LEFT")
+        fs:SetPoint("TOPLEFT", x + 6, y - 2)
+        p.labels[#p.labels + 1] = { fs, labelKey }
+        return x + 6, y - 18
+    end
+
+    -- Colonne de gauche : langue, thème, taille, objectif, données
+    local x, y = Cell(1, 1, "opt_language")
+    p.groups.lang = Chips(p, x, y, {
+        { key = "auto", lk = "opt_auto", w = 56 }, { key = "fr", label = "Français", w = 76 }, { key = "en", label = "English", w = 70 },
+    }, function(k)
+        Settings().lang = k
+        ns.Bus:Fire("LOCALE")
+    end, function(k) return (Settings().lang or "auto") == k end)
+
+    x, y = Cell(1, 2, "opt_theme")
+    local themeDefs = {}
+    local widths = { night = 48, honey = 48, slate = 62, light = 48 }
+    for i, name in ipairs(THEME_ORDER) do themeDefs[i] = { key = name, lk = "th_" .. name, w = widths[name] } end
+    p.groups.theme = Chips(p, x, y, themeDefs, function(k) UI.SetTheme(k) end,
+        function(k) return Settings().theme == k end)
+
+    x, y = Cell(1, 3, "opt_size")
+    local sizeDefs = { { key = 0.85, label = "S", w = 36 }, { key = 1, label = "M", w = 36 }, { key = 1.2, label = "L", w = 36 }, { key = 1.4, label = "XL", w = 36 } }
+    p.groups.size = Chips(p, x, y, sizeDefs, function(k) UI.SetScale(k) end,
+        function(k) return math.abs((Settings().scale or 1) - k) < 0.01 end)
+
+    x, y = Cell(1, 4, "opt_goal")
+    p.goalAmount = EditBox(p, 50, 22, nil)
+    p.goalAmount:SetPoint("TOPLEFT", x, y)
+    p.goalName = EditBox(p, 88, 22, nil)
+    p.goalName:SetPoint("LEFT", p.goalAmount, "RIGHT", 4, 0)
+    local function ApplyGoal()
+        local amount = tonumber(((p.goalAmount:GetText() or ""):gsub(",", ".")))
+        if amount and amount > 0 then
+            ns.DB.goal = { copper = math.floor(amount * 10000), name = p.goalName:GetText() or "", since = time() }
+        end
+        ns.Bus:Fire("SESSION")
+    end
+    p.goalOk = Button(p, L.opt_ok, 34, 22, ApplyGoal)
+    p.goalOk:SetPoint("LEFT", p.goalName, "RIGHT", 4, 0)
+    p.goalOff = Button(p, "×", 22, 22, function()
+        ns.DB.goal = nil
+        p.goalAmount:SetText("")
+        p.goalName:SetText("")
+        ns.Bus:Fire("SESSION")
+    end)
+    p.goalOff:SetPoint("LEFT", p.goalOk, "RIGHT", 4, 0)
+
+    x, y = Cell(1, 5, "opt_data")
+    p.clearHist = ConfirmButton(p, "btn_clear", 150, 22, function() Session.ClearHistory() end)
+    p.clearHist:SetPoint("TOPLEFT", x, y)
+    f.clearHist = p.clearHist
+
+    -- Colonne de droite : prix HV, commission, comportement
+    x, y = Cell(2, 1, "opt_source")
+    p.groups.source = Chips(p, x, y, {
+        { key = "auctionator", label = "Auctionator", w = 92 }, { key = "tsm", label = "TSM", w = 50 },
+    }, function(k) Settings().ahSource = k; PricesChanged() end,
+        function(k) return Settings().ahSource == k end)
+
+    x, y = Cell(2, 2, "opt_tsm")
+    p.tsm = EditBox(p, 200, 22, function(e)
+        local v = e:GetText() or ""
+        if v ~= "" then Settings().tsmString = v; PricesChanged() end
+    end)
+    p.tsm:SetPoint("TOPLEFT", x, y)
+
+    x, y = Cell(2, 3, "opt_fee")
+    local feeDefs = { { key = 0, label = "0 %", w = 44 }, { key = 0.05, label = "5 %", w = 44 }, { key = 0.10, label = "10 %", w = 44 }, { key = 0.15, label = "15 %", w = 44 } }
+    p.groups.fee = Chips(p, x, y, feeDefs, function(k) Settings().ahCut = k; PricesChanged() end,
+        function(k) return math.abs((Settings().ahCut or 0) - k) < 0.0001 end)
+
+    local ty = -(3 * 46) - 4
+    p.toggles[1] = Toggle(p, COL_W + 6, ty, "opt_t_auto", function() return Settings().autostart end, function(v) Settings().autostart = v end)
+    p.toggles[2] = Toggle(p, COL_W + 6, ty - 22, "opt_t_rest", function() return Settings().pauseResting end, function(v) Settings().pauseResting = v end)
+    p.toggles[3] = Toggle(p, COL_W + 6, ty - 44, "opt_t_recv", function() return Settings().countPushed end, function(v) Settings().countPushed = v end)
+    p.toggles[4] = Toggle(p, COL_W + 6, ty - 66, "opt_t_bar", function() return ns.DB.ui.compactShown end, function(v) UI.SetCompact(v) end)
+
+    -- Les champs de saisie sont remplis à l'ouverture de l'onglet (pas à chaque seconde, pour ne pas effacer ce que tu tapes)
+    p:SetScript("OnShow", function()
+        p.tsm:SetText(Settings().tsmString or "")
+        local g = ns.DB.goal
+        p.goalAmount:SetText(g and tostring(g.copper / 10000) or "")
+        p.goalName:SetText(g and g.name or "")
+    end)
+
+    function p:Refresh()
+        for _, g in pairs(self.groups) do g:Refresh() end
+        for _, t in ipairs(self.toggles) do t:Refresh() end
+    end
+    function p:Relabel()
+        for _, l in ipairs(self.labels) do l[1]:SetText(L[l[2]]) end
+        for _, g in pairs(self.groups) do g:Relabel() end
+        self.goalOk.text:SetText(L.opt_ok)
+        self.clearHist:Rearm(false)
+    end
+    return p
+end
+
+---------------------------------------------------------------------------
 -- Fenêtre principale
 ---------------------------------------------------------------------------
 function UI.BuildMain()
@@ -144,7 +425,7 @@ function UI.BuildMain()
     f:SetSize(W, H)
     f:SetFrameStrata("MEDIUM")
     f:SetClampedToScreen(true)
-    Backdrop(f, C.bg, C.line)
+    Backdrop(f, "bg", "line")
     f:EnableMouse(true)
     f:SetMovable(true)
     f:RegisterForDrag("LeftButton")
@@ -158,10 +439,10 @@ function UI.BuildMain()
     accent:SetPoint("TOPLEFT", 1, -1)
     accent:SetPoint("TOPRIGHT", -1, -1)
     accent:SetHeight(2)
-    accent:SetColorTexture(C.gold[1], C.gold[2], C.gold[3], 1)
+    Tex(accent, "accent")
 
     -- En-tête : titre et boutons de session
-    local title = Text(f, 14, C.text, "LEFT", true)
+    local title = Text(f, 14, "text", "LEFT", true)
     title:SetPoint("TOPLEFT", PAD, -14)
     title:SetText("Honey |cffffd133Ledger|r")
 
@@ -181,23 +462,23 @@ function UI.BuildMain()
     f.hero = hero
     hero:SetSize(ROW_W, 96)
     hero:SetPoint("TOPLEFT", PAD, -46)
-    Backdrop(hero, C.panel, C.line)
+    Backdrop(hero, "panel", "line")
 
-    hero.cap = Text(hero, 10, C.muted, "LEFT")
+    hero.cap = Text(hero, 10, "muted", "LEFT")
     hero.cap:SetPoint("TOPLEFT", 14, -12)
 
     f.dot = hero:CreateTexture(nil, "OVERLAY")
     f.dot:SetSize(8, 8)
     f.dot:SetPoint("LEFT", hero.cap, "RIGHT", 14, 0)
-    f.status = Text(hero, 10, C.muted, "LEFT")
+    f.status = Text(hero, 10, "muted", "LEFT")
     f.status:SetPoint("LEFT", f.dot, "RIGHT", 5, 0)
 
-    hero.rate = Text(hero, 30, C.gold, "LEFT", true)
+    hero.rate = Text(hero, 30, "accent", "LEFT", true)
     hero.rate:SetPoint("TOPLEFT", 14, -28)
-    hero.suffix = Text(hero, 13, C.muted, "LEFT")
+    hero.suffix = Text(hero, 13, "muted", "LEFT")
     hero.suffix:SetPoint("BOTTOMLEFT", hero.rate, "BOTTOMRIGHT", 5, 5)
     hero.suffix:SetText("/h")
-    hero.desc = Text(hero, 10, C.muted, "LEFT")
+    hero.desc = Text(hero, 10, "muted", "LEFT")
     hero.desc:SetPoint("BOTTOMLEFT", 14, 10)
 
     hero.chips = {}
@@ -214,22 +495,20 @@ function UI.BuildMain()
         prev = b
     end
 
-    hero.totalCap = Text(hero, 10, C.muted, "RIGHT")
+    hero.totalCap = Text(hero, 10, "muted", "RIGHT")
     hero.totalCap:SetPoint("TOPRIGHT", -14, -42)
-    hero.total = Text(hero, 14, C.text, "RIGHT")
+    hero.total = Text(hero, 14, "text", "RIGHT")
     hero.total:SetPoint("TOPRIGHT", -14, -55)
-    hero.time = Text(hero, 10, C.muted, "RIGHT")
+    hero.time = Text(hero, 10, "muted", "RIGHT")
     hero.time:SetPoint("BOTTOMRIGHT", -14, 10)
 
-    -- Onglets
+    -- Onglets (4 onglets : 4 x 108 + 3 x 6 = 450)
     f.tabs = {}
     for i, def in ipairs(TABS) do
-        local b = Button(f, L[def[2]], 110, 24, function() UI.SetTab(def[1]) end)
-        b:SetPoint("TOPLEFT", PAD + (i - 1) * 116, -150)
+        local b = Button(f, L[def[2]], 108, 24, function() UI.SetTab(def[1]) end)
+        b:SetPoint("TOPLEFT", PAD + (i - 1) * 114, -150)
         f.tabs[def[1]] = b
     end
-    f.clearHist = ConfirmButton(f, "btn_clear", 140, 24, function() Session.ClearHistory() end)
-    f.clearHist:SetPoint("TOPRIGHT", -PAD, -150)
 
     -- Contenu
     local content = CreateFrame("Frame", nil, f)
@@ -249,7 +528,7 @@ function UI.BuildMain()
         r.icon:SetColorTexture(cat.color[1], cat.color[2], cat.color[3], 1)
         p1.cats[i] = r
     end
-    p1.topTitle = Text(p1, 10, C.muted, "LEFT")
+    p1.topTitle = Text(p1, 10, "muted", "LEFT")
     p1.topTitle:SetPoint("TOPLEFT", 6, -146)
     p1.top = {}
     for i = 1, 4 do
@@ -270,7 +549,7 @@ function UI.BuildMain()
     local p2 = CreateFrame("Frame", nil, content)
     p2:SetAllPoints()
     f.pSpots = p2
-    p2.hint = Text(p2, 11, C.muted, "LEFT")
+    p2.hint = Text(p2, 11, "muted", "LEFT")
     p2.hint:SetPoint("TOPLEFT", 6, -6)
     p2.hint:SetWidth(ROW_W - 12)
     p2.hint:SetWordWrap(true)
@@ -285,7 +564,7 @@ function UI.BuildMain()
     local p3 = CreateFrame("Frame", nil, content)
     p3:SetAllPoints()
     f.pHistory = p3
-    p3.hint = Text(p3, 11, C.muted, "LEFT")
+    p3.hint = Text(p3, 11, "muted", "LEFT")
     p3.hint:SetPoint("TOPLEFT", 6, -6)
     p3.hint:SetWidth(ROW_W - 12)
     p3.hint:SetWordWrap(true)
@@ -297,41 +576,44 @@ function UI.BuildMain()
         p3.rows[i] = r
     end
 
+    -- Onglet Options
+    f.opt = BuildOptions(content, f)
+
     -- Pied : objectif
     local goal = CreateFrame("Frame", nil, f)
     goal:SetSize(ROW_W, 44)
     goal:SetPoint("TOPLEFT", PAD, -432)
     f.goal = goal
-    goal.label = Text(goal, 11, C.text, "LEFT")
+    goal.label = Text(goal, 11, "text", "LEFT")
     goal.label:SetPoint("TOPLEFT", 0, -2)
-    goal.value = Text(goal, 11, C.gold, "RIGHT")
+    goal.value = Text(goal, 11, "accent", "RIGHT")
     goal.value:SetPoint("TOPRIGHT", 0, -2)
     goal.track = goal:CreateTexture(nil, "BACKGROUND")
     goal.track:SetPoint("TOPLEFT", 0, -22)
     goal.track:SetSize(ROW_W, 8)
-    goal.track:SetColorTexture(C.panel[1], C.panel[2], C.panel[3], 1)
+    Tex(goal.track, "panel")
     goal.fill = goal:CreateTexture(nil, "ARTWORK")
     goal.fill:SetPoint("TOPLEFT", 0, -22)
     goal.fill:SetSize(1, 8)
-    goal.fill:SetColorTexture(C.gold[1], C.gold[2], C.gold[3], 1)
+    Tex(goal.fill, "accent")
 
     UI.tab = "session"
     RestorePos(f, "main", { "CENTER", "CENTER", 0, 0 })
 end
 
--- Pose tous les textes fixes dans la langue choisie (appelé au chargement et quand on change /hl lang)
+-- Pose tous les textes fixes dans la langue choisie (au chargement et quand la langue change)
 function UI.ApplyLocale()
     local f = UI.main
     if not f then return end
     f.stop.text:SetText(L.btn_stop)
     f.reset:Rearm(false)
-    f.clearHist:Rearm(false)
     f.hero.cap:SetText(L.hero_cap)
     f.hero.totalCap:SetText(L.hero_total)
     for _, m in ipairs(METRICS) do f.hero.chips[m.key].text:SetText(L[m.lk]) end
     for _, def in ipairs(TABS) do f.tabs[def[1]].text:SetText(L[def[2]]) end
     for i, cat in ipairs(Items.CATS) do f.pSession.cats[i].label:SetText(L[cat.lk]) end
     f.pSession.topTitle:SetText(L.top_title)
+    f.opt:Relabel()
     UI.Refresh()
     UI.RefreshCompact()
 end
@@ -350,7 +632,7 @@ function UI.BuildCompact()
     c:SetSize(240, 40)
     c:SetFrameStrata("MEDIUM")
     c:SetClampedToScreen(true)
-    Backdrop(c, C.bg, C.line)
+    Backdrop(c, "bg", "line")
     c:SetMovable(true)
     c:RegisterForDrag("LeftButton")
     c:RegisterForClicks("LeftButtonUp", "RightButtonUp")
@@ -360,11 +642,11 @@ function UI.BuildCompact()
     c.state:SetPoint("BOTTOMLEFT", 1, 1)
     c.state:SetWidth(3)
 
-    c.rate = Text(c, 15, C.gold, "LEFT", true)
+    c.rate = Text(c, 15, "accent", "LEFT", true)
     c.rate:SetPoint("LEFT", 14, 0)
-    c.total = Text(c, 11, C.text, "RIGHT")
+    c.total = Text(c, 11, "text", "RIGHT")
     c.total:SetPoint("TOPRIGHT", -10, -7)
-    c.time = Text(c, 10, C.muted, "RIGHT")
+    c.time = Text(c, 10, "muted", "RIGHT")
     c.time:SetPoint("BOTTOMRIGHT", -10, 7)
 
     local moved = false
@@ -428,7 +710,7 @@ local function RefreshSession(f, st, metric, total)
             r.label:SetText(rec and rec.name or "?")
             r.sub:SetText("×" .. it.n)
             r.value:SetText(Util.Money(it[metric]))
-            SetBar(r, it[metric] / math.max(1, top), C.gold, 0.12)
+            SetBar(r, it[metric] / math.max(1, top), C.accent, 0.12)
             r:Show()
         else
             r.itemID = nil
@@ -451,12 +733,12 @@ local function RefreshSpots(f, metric)
         local r, a = p.rows[i], list[i]
         if a then
             r.icon:SetSize(8, 8)
-            local col = (i == 1) and C.gold or C.muted
+            local col = (i == 1) and C.accent or C.muted
             r.icon:SetColorTexture(col[1], col[2], col[3], 1)
             r.label:SetText(a.name)
             r.sub:SetText(Util.Duration(a.sec))
             r.value:SetText(Util.Money(a.gph) .. "/h")
-            SetBar(r, a.gph / math.max(1, best), C.gold, i == 1 and 0.22 or 0.10)
+            SetBar(r, a.gph / math.max(1, best), C.accent, i == 1 and 0.22 or 0.10)
             r:Show()
         else
             r:Hide()
@@ -485,7 +767,7 @@ local function RefreshHistory(f, metric)
             r.label:SetText(date("%d/%m  ", h.start) .. (h.mainZone or "?"))
             r.sub:SetText(Util.Duration(h.elapsed) .. "   " .. (rate and (Util.Money(rate) .. "/h") or ""))
             r.value:SetText(Util.Money(total))
-            SetBar(r, total / best, C.gold, 0.12)
+            SetBar(r, total / best, C.accent, 0.12)
             r:Show()
         else
             r:Hide()
@@ -497,11 +779,13 @@ local function RefreshGoal(f, metric)
     local g = f.goal
     local prog, goal = Stats.GoalProgress(metric)
     if not prog then
-        g.label:SetText("|cff8a93a3" .. L.goal_none .. "|r")
+        g.label:SetText(L.goal_none)
+        g.label:SetTextColor(C.muted[1], C.muted[2], C.muted[3])
         g.value:SetText("")
         g.fill:SetWidth(1)
         return
     end
+    g.label:SetTextColor(C.text[1], C.text[2], C.text[3])
     local frac = math.min(1, prog / math.max(1, goal.copper))
     g.label:SetText(ns.Lf("goal_label", goal.name ~= "" and goal.name or L.goal_unnamed))
     g.value:SetText(Util.Money(prog) .. " / " .. Util.Money(goal.copper) .. "  (" .. math.floor(frac * 100) .. " %)")
@@ -533,13 +817,14 @@ function UI.Refresh()
     end
 
     for name, b in pairs(f.tabs) do b:SetActive(name == UI.tab) end
-    f.clearHist:SetShown(UI.tab == "history")
     f.pSession:SetShown(UI.tab == "session")
     f.pSpots:SetShown(UI.tab == "spots")
     f.pHistory:SetShown(UI.tab == "history")
+    f.opt:SetShown(UI.tab == "options")
     if UI.tab == "session" then RefreshSession(f, st, metric, total)
     elseif UI.tab == "spots" then RefreshSpots(f, metric)
-    else RefreshHistory(f, metric) end
+    elseif UI.tab == "history" then RefreshHistory(f, metric)
+    else f.opt:Refresh() end
     RefreshGoal(f, metric)
 end
 
@@ -565,15 +850,15 @@ function UI.Toggle()
 end
 
 function UI.ToggleCompact()
-    local c = UI.compact
-    if not c then return end
-    if c:IsShown() then c:Hide(); ns.DB.ui.compactShown = false
-    else c:Show(); ns.DB.ui.compactShown = true; UI.RefreshCompact() end
+    UI.SetCompact(not ns.DB.ui.compactShown)
 end
 
 ns.Bus:On("LOADED", function()
+    SetTheme(ns.DB.settings.theme)
     UI.BuildMain()
     UI.BuildCompact()
+    UI.ApplyScale()
+    Paint()
     UI.ApplyLocale()
 end)
 

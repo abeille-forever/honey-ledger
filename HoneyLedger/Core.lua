@@ -81,6 +81,8 @@ local defaults = {
         pauseResting = false,      -- pause auto en zone de repos (ville, auberge)
         countPushed = false,       -- compter aussi les objets "reçus" (quêtes, achats)
         lang = "auto",             -- "auto" (langue du jeu), "fr" ou "en"
+        theme = "night",           -- "night", "honey", "slate" ou "light"
+        scale = 1,                 -- taille de la fenêtre (0.8 à 1.5)
     },
     ui = { compactShown = true },
     history = {},

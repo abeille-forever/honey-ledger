@@ -19,6 +19,8 @@ local ALIASES = {
     status   = { "etat", "status", "state", "info" },
     lang     = { "lang", "langue", "language" },
     version  = { "version", "ver", "v" },
+    theme    = { "theme", "themes", "skin", "apparence" },
+    size     = { "size", "scale", "taille", "echelle" },
     help     = { "aide", "help", "?", "h" },
 }
 
@@ -143,6 +145,21 @@ local function Handle(msg)
         Util.Print(ns.Lf("c_st_src", DB.settings.ahSource, DB.settings.ahCut * 100))
         Util.Print(ns.Lf("c_st_zone", ns.zone))
         Util.Print(ns.Lf("c_version", ns.version))
+    elseif cmd == "theme" then
+        local names = { night = "night", nuit = "night", honey = "honey", miel = "honey", slate = "slate", ardoise = "slate", light = "light", clair = "light" }
+        local pick = names[restN]
+        if pick and ns.UI.SetTheme(pick) then
+            Util.Print(ns.Lf("c_theme_set", pick))
+        else
+            Util.Print(L.c_theme_example)
+        end
+    elseif cmd == "size" then
+        local v = tonumber((rest:gsub(",", ".")))
+        if v and ns.UI.SetScale(v) then
+            Util.Print(ns.Lf("c_size_set", v))
+        else
+            Util.Print(L.c_size_example)
+        end
     elseif cmd == "version" then
         Util.Print(ns.Lf("c_version", ns.version))
     elseif cmd == "lang" then
