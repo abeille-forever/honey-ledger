@@ -1,0 +1,19 @@
+## Interface: 16001, 16002
+## Title: |cffffd133Honey|r Ledger
+## Notes: Tracks your farming sessions automatically: gold per hour, loot value (vendor and auction house), spot comparison and goals.
+## Notes-frFR: Suivi automatique de farm : or par heure, butin (valeur PNJ et HV), comparaison de spots, objectif.
+## Author: Niki
+## Version: 0.3.2
+## SavedVariables: HoneyLedgerDB
+## OptionalDeps: Auctionator, TradeSkillMaster
+## IconTexture: Interface\Icons\INV_Misc_Coin_01
+
+Core.lua
+Locale.lua
+Items.lua
+Prices.lua
+Stats.lua
+Session.lua
+Loot.lua
+UI.lua
+Commands.lua

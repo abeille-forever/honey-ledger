@@ -1,0 +1,136 @@
+-- Honey Ledger : textes en anglais et en français.
+-- La langue suit celle du jeu (frFR -> français, tout le reste -> anglais),
+-- sauf si tu la forces avec /hl lang fr|en|auto.
+local _, ns = ...
+
+local strings = { enUS = {}, frFR = {} }
+local en, fr = strings.enUS, strings.frFR
+
+-- Interface -----------------------------------------------------------------
+en.btn_start, fr.btn_start       = "Start", "Démarrer"
+en.btn_pause, fr.btn_pause       = "Pause", "Pause"
+en.btn_resume, fr.btn_resume     = "Resume", "Reprendre"
+en.btn_stop, fr.btn_stop         = "End", "Terminer"
+en.btn_reset, fr.btn_reset       = "Reset", "Réinit."
+en.btn_confirm, fr.btn_confirm   = "Sure?", "Sûr ?"
+en.btn_clear, fr.btn_clear       = "Clear history", "Vider l'historique"
+
+en.state_none, fr.state_none     = "No session", "Aucune session"
+en.state_run, fr.state_run       = "Running", "En cours"
+en.state_paused, fr.state_paused = "Paused", "En pause"
+
+en.hero_cap, fr.hero_cap         = "GOLD PER HOUR", "OR PAR HEURE"
+en.hero_total, fr.hero_total     = "TOTAL", "TOTAL"
+en.hero_items, fr.hero_items     = "%d items", "%d objets"
+
+en.m_pnj, fr.m_pnj               = "VENDOR", "PNJ"
+en.m_hv, fr.m_hv                 = "AH", "HV"
+en.m_best, fr.m_best             = "BEST", "MIXTE"
+en.m_pnj_d, fr.m_pnj_d           = "Value: vendor sell price (the safest)", "Valeur : revente aux PNJ (la plus sûre)"
+en.m_hv_d, fr.m_hv_d             = "Value: auction house price (last scan)", "Valeur : prix de l'hôtel des ventes (dernier scan)"
+en.m_best_d, fr.m_best_d         = "Value: the better of both, item by item", "Valeur : le meilleur des deux, objet par objet"
+
+en.tab_session, fr.tab_session   = "Session", "Session"
+en.tab_spots, fr.tab_spots       = "Spots", "Spots"
+en.tab_history, fr.tab_history   = "History", "Historique"
+
+en.cat_coin, fr.cat_coin         = "Coin looted", "Or ramassé"
+en.cat_grey, fr.cat_grey         = "Grey items", "Objets gris"
+en.cat_mats, fr.cat_mats         = "Materials", "Matériaux"
+en.cat_food, fr.cat_food         = "Food & consumables", "Nourriture et conso"
+en.cat_green, fr.cat_green       = "Greens", "Verts"
+en.cat_blue, fr.cat_blue         = "Blues & above", "Bleus et plus"
+en.cat_other, fr.cat_other       = "Other", "Autres"
+
+en.top_title, fr.top_title       = "TOP LOOT", "TOP DU BUTIN"
+en.spots_hint = "Farm at least 2 minutes in a zone to see the comparison. It is automatic: time and loot are counted in the zone you are standing in."
+fr.spots_hint = "Farme au moins 2 minutes dans une zone pour voir la comparaison. Le calcul est automatique : le temps et le butin sont comptés dans la zone où tu te trouves."
+en.history_hint, fr.history_hint = "Finished sessions will show up here.", "Les sessions terminées apparaîtront ici."
+
+en.goal_none, fr.goal_none       = "No goal. Type /hl goal 300 Tank flasks", "Pas d'objectif. Tape /hl objectif 300 Flasques de tank"
+en.goal_label, fr.goal_label     = "Goal: %s", "Objectif : %s"
+en.goal_unnamed, fr.goal_unnamed = "unnamed", "sans nom"
+
+en.tt_open, fr.tt_open           = "Click: open the window", "Clic : ouvrir la fenêtre"
+en.tt_pause, fr.tt_pause         = "Right-click: pause / resume", "Clic droit : pause / reprise"
+en.tt_drag, fr.tt_drag           = "Drag: move", "Glisser : déplacer"
+
+-- Commandes -----------------------------------------------------------------
+en.word_on, fr.word_on           = "on", "activé"
+en.word_off, fr.word_off         = "off", "désactivé"
+en.word_found, fr.word_found     = "found", "trouvé"
+en.word_missing, fr.word_missing = "missing", "absent"
+
+en.c_already, fr.c_already       = "a session is already running.", "une session est déjà en cours."
+en.c_nosession, fr.c_nosession   = "no session running.", "aucune session en cours."
+en.c_stopped, fr.c_stopped       = "session ended and saved to the history.", "session terminée et rangée dans l'historique."
+en.c_discarded, fr.c_discarded   = "session discarded (nothing was kept).", "session abandonnée (rien n'a été gardé)."
+en.c_reset, fr.c_reset           = "session restarted from zero.", "session remise à zéro."
+en.c_reset_all, fr.c_reset_all   = "session and history wiped.", "session et historique effacés."
+en.c_goal_removed, fr.c_goal_removed = "goal removed.", "objectif retiré."
+en.c_goal_zero, fr.c_goal_zero   = "goal restarted from zero.", "objectif remis à zéro."
+en.c_goal_example, fr.c_goal_example = "example: /hl goal 300 Tank flasks", "exemple : /hl objectif 300 Flasques de tank"
+en.c_goal_set, fr.c_goal_set     = "goal: %s %s", "objectif : %s %s"
+en.c_source_example, fr.c_source_example = "example: /hl source auctionator  or  /hl source tsm myprice", "exemple : /hl source auctionator  ou  /hl source tsm prixjuste"
+en.c_source_set, fr.c_source_set = "AH source: %s", "source HV : %s"
+en.c_cut_example, fr.c_cut_example = "example: /hl cut 5", "exemple : /hl commission 5"
+en.c_cut_set, fr.c_cut_set       = "AH fee: %s %%", "commission HV : %s %%"
+en.c_onoff, fr.c_onoff           = "use on or off, for example /hl %s on", "utilise on ou off, par exemple /hl %s on"
+en.c_toggled, fr.c_toggled       = "%s: %s", "%s : %s"
+en.c_st_auc, fr.c_st_auc         = "Auctionator: %s", "Auctionator : %s"
+en.c_st_tsm, fr.c_st_tsm         = "TSM: %s", "TSM : %s"
+en.c_st_src, fr.c_st_src         = "AH source: %s | fee: %s %%", "source HV : %s | commission : %s %%"
+en.c_st_zone, fr.c_st_zone       = "detected zone: %s", "zone détectée : %s"
+en.c_version, fr.c_version = "version: %s", "version : %s"
+en.c_lang_set, fr.c_lang_set     = "language: %s", "langue : %s"
+en.c_lang_example, fr.c_lang_example = "example: /hl lang en  |  fr  |  auto", "exemple : /hl lang fr  |  en  |  auto"
+
+en.help = [[commands (French commands work too):
+  |cffffd133/hl|r  open / close the window
+  |cffffd133/hl bar|r  show / hide the mini bar
+  |cffffd133/hl start|r  |cffffd133pause|r  |cffffd133end|r  |cffffd133cancel|r  manage the session
+  |cffffd133/hl reset|r  restart the session from zero  (|cffffd133/hl reset all|r also wipes the history)
+  |cffffd133/hl goal 300 Tank flasks|r  goal in gold  (|cffffd133goal stop|r to remove, |cffffd133goal zero|r to restart the count)
+  |cffffd133/hl source auctionator|r  or  |cffffd133/hl source tsm myprice|r  price used for the AH value
+  |cffffd133/hl cut 5|r  subtract a 5% AH fee
+  |cffffd133/hl auto on|off|r  auto-start on the first loot
+  |cffffd133/hl rest on|off|r  auto-pause in rested areas
+  |cffffd133/hl received on|off|r  also count "received" items (quests, purchases)
+  |cffffd133/hl status|r  check the price sources
+  |cffffd133/hl version|r  show the addon version
+  |cffffd133/hl lang en|fr|auto|r  language]]
+
+fr.help = [[commandes (les commandes en anglais marchent aussi) :
+  |cffffd133/hl|r  ouvre / ferme la fenêtre
+  |cffffd133/hl barre|r  affiche / cache la mini-barre
+  |cffffd133/hl demarrer|r  |cffffd133pause|r  |cffffd133terminer|r  |cffffd133annuler|r  gère la session
+  |cffffd133/hl reset|r  remet la session à zéro  (|cffffd133/hl reset tout|r efface aussi l'historique)
+  |cffffd133/hl objectif 300 Flasques|r  objectif en or  (|cffffd133objectif stop|r pour l'enlever, |cffffd133objectif zero|r pour repartir de 0)
+  |cffffd133/hl source auctionator|r  ou  |cffffd133/hl source tsm prixjuste|r  prix utilisé pour la valeur HV
+  |cffffd133/hl commission 5|r  retire 5 % de commission HV
+  |cffffd133/hl auto on|off|r  démarrage automatique au premier butin
+  |cffffd133/hl repos on|off|r  pause auto en zone de repos
+  |cffffd133/hl recus on|off|r  compter aussi les objets "reçus" (quêtes, achats)
+  |cffffd133/hl etat|r  vérifie les sources de prix
+  |cffffd133/hl version|r  affiche la version de l'addon
+  |cffffd133/hl langue fr|en|auto|r  langue]]
+
+---------------------------------------------------------------------------
+-- Accès : ns.L.clé  (texte)  et  ns.Lf("clé", ...)  (texte avec %s / %d)
+---------------------------------------------------------------------------
+local function Current()
+    local pick = ns.DB and ns.DB.settings and ns.DB.settings.lang
+    if not pick or pick == "auto" then pick = GetLocale and GetLocale() or "enUS" end
+    if pick == "fr" then pick = "frFR" elseif pick == "en" then pick = "enUS" end
+    return strings[pick] or en
+end
+
+ns.L = setmetatable({}, {
+    __index = function(_, key)
+        return Current()[key] or en[key] or key
+    end,
+})
+
+function ns.Lf(key, ...)
+    return string.format(ns.L[key], ...)
+end

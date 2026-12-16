@@ -1,0 +1,36 @@
+# Honey Ledger
+
+![Honey Ledger logo](logo.png)
+
+Automatic farming tracker for **WoW Forever**: gold per hour, loot value (vendor and auction house), spot comparison, goal bar and session history. English and French.
+
+Suivi de farm automatique pour **WoW Forever** : or par heure, valeur du butin (PNJ et hôtel des ventes), comparaison de spots, objectif et historique. Anglais et français.
+
+> **Beta.** Feedback and bug reports are welcome in the Issues tab. / Les retours et bugs sont les bienvenus dans l'onglet Issues.
+
+## Install / Installation
+
+Copy the `HoneyLedger` folder into `_forever_/Interface/AddOns/`, then restart the game or type `/reload`.
+Copie le dossier `HoneyLedger` dans `_forever_/Interface/AddOns/`, puis relance le jeu ou tape `/reload`.
+
+## Use / Utilisation
+
+- `/hl`, `/honeyledger` or `/ledger` opens the window. Commands work in English and French (`/hl help` / `/hl aide`).
+- Auction house values need Auctionator or TradeSkillMaster (optional).
+- Run `/hl version` and include the result when you report a bug.
+
+## Project layout
+
+| File | Role |
+|---|---|
+| `Core.lua` | Event bus, helpers, saved data |
+| `Locale.lua` | English and French texts |
+| `Items.lua`, `Prices.lua` | Item info and price sources (Auctionator, TSM) |
+| `Loot.lua`, `Session.lua` | Loot reading and session lifecycle |
+| `Stats.lua` | All the calculations, no display |
+| `UI.lua` | Main window and mini bar |
+| `Commands.lua` | Slash commands (English and French) |
+
+## License
+
+MIT, see `LICENSE`. Not affiliated with or endorsed by Blizzard Entertainment.
