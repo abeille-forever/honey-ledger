@@ -146,7 +146,7 @@ local function Handle(msg)
         Util.Print(ns.Lf("c_st_zone", ns.zone))
         Util.Print(ns.Lf("c_version", ns.version))
     elseif cmd == "theme" then
-        local names = { night = "night", nuit = "night", honey = "honey", miel = "honey", slate = "slate", ardoise = "slate", light = "light", clair = "light" }
+        local names = { night = "night", nuit = "night", honey = "honey", miel = "honey", slate = "slate", ardoise = "slate" }
         local pick = names[restN]
         if pick and ns.UI.SetTheme(pick) then
             Util.Print(ns.Lf("c_theme_set", pick))

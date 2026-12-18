@@ -3,6 +3,9 @@
 Versioning: MAJOR.MINOR.PATCH. 0.x versions are betas.
 PATCH = bug fix, MINOR = new feature, 1.0.0 = first stable release.
 
+## 0.4.2 (beta)
+- Removed the Light theme (too bright, gold amounts were hard to read). If you were using it, you are switched back to Night.
+
 ## 0.4.1 (beta)
 - Options tab simplified: the TSM source and TSM price only appear if TradeSkillMaster is installed (the TSM price is greyed out unless TSM is the chosen source). Without TSM, a line tells you whether Auctionator was detected.
 - The auction house fee is now a single checkbox (5 %) instead of four percentages. /hl cut still accepts any value.

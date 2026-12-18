@@ -65,7 +65,6 @@ en.opt_theme, fr.opt_theme       = "THEME", "THÈME"
 en.th_night, fr.th_night         = "Night", "Nuit"
 en.th_honey, fr.th_honey         = "Honey", "Miel"
 en.th_slate, fr.th_slate         = "Slate", "Ardoise"
-en.th_light, fr.th_light         = "Light", "Clair"
 en.opt_size, fr.opt_size         = "WINDOW SIZE", "TAILLE DE LA FENÊTRE"
 en.opt_goal, fr.opt_goal         = "GOAL  (in gold)", "OBJECTIF  (en or)"
 en.opt_ok, fr.opt_ok             = "OK", "OK"
@@ -80,7 +79,7 @@ en.opt_t_rest, fr.opt_t_rest     = "Pause in rested areas", "Pause en zone de re
 en.opt_t_recv, fr.opt_t_recv     = "Count received items", "Compter les objets reçus"
 en.opt_t_bar, fr.opt_t_bar       = "Show the mini bar", "Afficher la mini-barre"
 en.c_theme_set, fr.c_theme_set   = "theme: %s", "thème : %s"
-en.c_theme_example, fr.c_theme_example = "example: /hl theme honey  (night, honey, slate, light)", "exemple : /hl theme miel  (nuit, miel, ardoise, clair)"
+en.c_theme_example, fr.c_theme_example = "example: /hl theme honey  (night, honey, slate)", "exemple : /hl theme miel  (nuit, miel, ardoise)"
 en.c_size_set, fr.c_size_set     = "size: %s", "taille : %s"
 en.c_size_example, fr.c_size_example = "example: /hl size 1.2  (from 0.8 to 1.5)", "exemple : /hl taille 1.2  (de 0.8 à 1.5)"
 
@@ -126,7 +125,7 @@ en.help = [[commands (French commands work too):
   |cffffd133/hl rest on|off|r  auto-pause in rested areas
   |cffffd133/hl received on|off|r  also count "received" items (quests, purchases)
   |cffffd133/hl status|r  check the price sources
-  |cffffd133/hl theme honey|r  night, honey, slate or light  |cffffd133/hl size 1.2|r  window size
+  |cffffd133/hl theme honey|r  night, honey or slate  |cffffd133/hl size 1.2|r  window size
   |cffffd133/hl version|r  show the addon version
   |cffffd133/hl lang en|fr|auto|r  language]]
 
@@ -142,7 +141,7 @@ fr.help = [[commandes (les commandes en anglais marchent aussi) :
   |cffffd133/hl repos on|off|r  pause auto en zone de repos
   |cffffd133/hl recus on|off|r  compter aussi les objets "reçus" (quêtes, achats)
   |cffffd133/hl etat|r  vérifie les sources de prix
-  |cffffd133/hl theme miel|r  nuit, miel, ardoise ou clair  |cffffd133/hl taille 1.2|r  taille de la fenêtre
+  |cffffd133/hl theme miel|r  nuit, miel ou ardoise  |cffffd133/hl taille 1.2|r  taille de la fenêtre
   |cffffd133/hl version|r  affiche la version de l'addon
   |cffffd133/hl langue fr|en|auto|r  langue]]
 

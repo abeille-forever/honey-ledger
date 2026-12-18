@@ -26,13 +26,8 @@ local THEMES = {
         accent = { 0.35, 0.80, 0.95 }, text = { 0.90, 0.94, 0.98 }, muted = { 0.50, 0.58, 0.68 },
         good = { 0.35, 0.85, 0.55 }, warn = { 0.96, 0.65, 0.30 }, bad = { 0.95, 0.42, 0.42 },
     },
-    light = {
-        bg = { 0.94, 0.93, 0.90, 0.98 }, panel = { 1.00, 1.00, 1.00 }, line = { 0.80, 0.78, 0.72 },
-        accent = { 0.74, 0.46, 0.04 }, text = { 0.12, 0.12, 0.14 }, muted = { 0.40, 0.40, 0.45 },
-        good = { 0.10, 0.55, 0.25 }, warn = { 0.80, 0.42, 0.05 }, bad = { 0.80, 0.20, 0.20 },
-    },
 }
-local THEME_ORDER = { "night", "honey", "slate", "light" }
+local THEME_ORDER = { "night", "honey", "slate" }
 
 local C = {}  -- palette active (remplie par SetTheme)
 local function SetTheme(name)
@@ -283,6 +278,7 @@ function UI.SetScale(scale)
 end
 
 function UI.ApplyTheme()
+    if not THEMES[Settings().theme] then Settings().theme = "night" end
     SetTheme(Settings().theme)
     Paint()
     if UI.main then
@@ -336,7 +332,7 @@ local function BuildOptions(content, f)
 
     x, y = Cell(1, 2, "opt_theme")
     local themeDefs = {}
-    local widths = { night = 48, honey = 48, slate = 62, light = 48 }
+    local widths = { night = 62, honey = 62, slate = 70 }
     for i, name in ipairs(THEME_ORDER) do themeDefs[i] = { key = name, lk = "th_" .. name, w = widths[name] } end
     p.groups.theme = Chips(p, x, y, themeDefs, function(k) UI.SetTheme(k) end,
         function(k) return Settings().theme == k end)
@@ -908,6 +904,7 @@ function UI.ToggleCompact()
 end
 
 ns.Bus:On("LOADED", function()
+    if not THEMES[ns.DB.settings.theme] then ns.DB.settings.theme = "night" end  -- ancien thème "clair" supprimé
     SetTheme(ns.DB.settings.theme)
     UI.BuildMain()
     UI.BuildCompact()
