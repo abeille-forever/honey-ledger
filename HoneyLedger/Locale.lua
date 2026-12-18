@@ -47,9 +47,10 @@ en.spots_hint = "Farm at least 2 minutes in a zone to see the comparison. It is 
 fr.spots_hint = "Farme au moins 2 minutes dans une zone pour voir la comparaison. Le calcul est automatique : le temps et le butin sont comptés dans la zone où tu te trouves."
 en.history_hint, fr.history_hint = "Finished sessions will show up here.", "Les sessions terminées apparaîtront ici."
 
-en.goal_none, fr.goal_none       = "No goal. Type /hl goal 300 Tank flasks", "Pas d'objectif. Tape /hl objectif 300 Flasques de tank"
-en.goal_label, fr.goal_label     = "Goal: %s", "Objectif : %s"
-en.goal_unnamed, fr.goal_unnamed = "unnamed", "sans nom"
+en.goal_none, fr.goal_none       = "No goal. Set one in Options or type /hl goal 300", "Pas d'objectif. Règles-en un dans Options ou tape /hl objectif 300"
+en.goal_title, fr.goal_title     = "Goal", "Objectif"
+en.goal_done, fr.goal_done       = "Goal reached!", "Objectif atteint !"
+en.goal_msg, fr.goal_msg         = "goal reached, well done!", "objectif atteint, bien joué !"
 
 en.tt_open, fr.tt_open           = "Click: open the window", "Clic : ouvrir la fenêtre"
 en.tt_pause, fr.tt_pause         = "Right-click: pause / resume", "Clic droit : pause / reprise"
@@ -66,12 +67,14 @@ en.th_honey, fr.th_honey         = "Honey", "Miel"
 en.th_slate, fr.th_slate         = "Slate", "Ardoise"
 en.th_light, fr.th_light         = "Light", "Clair"
 en.opt_size, fr.opt_size         = "WINDOW SIZE", "TAILLE DE LA FENÊTRE"
-en.opt_goal, fr.opt_goal         = "GOAL  (gold, name)", "OBJECTIF  (or, nom)"
+en.opt_goal, fr.opt_goal         = "GOAL  (in gold)", "OBJECTIF  (en or)"
 en.opt_ok, fr.opt_ok             = "OK", "OK"
 en.opt_data, fr.opt_data         = "DATA", "DONNÉES"
-en.opt_source, fr.opt_source     = "AUCTION HOUSE PRICE SOURCE", "SOURCE DU PRIX HV"
+en.opt_source, fr.opt_source     = "AUCTION HOUSE PRICES", "PRIX DE L'HÔTEL DES VENTES"
 en.opt_tsm, fr.opt_tsm           = "TSM PRICE  (name or formula)", "PRIX TSM  (nom ou formule)"
-en.opt_fee, fr.opt_fee           = "AUCTION HOUSE FEE", "COMMISSION HV"
+en.opt_src_ok, fr.opt_src_ok     = "Auctionator detected", "Auctionator détecté"
+en.opt_src_none, fr.opt_src_none = "Auctionator not found: install it for AH values", "Auctionator introuvable : installe-le pour les valeurs HV"
+en.opt_t_fee, fr.opt_t_fee       = "Subtract the AH fee (5 %)", "Retirer la taxe de l'HV (5 %)"
 en.opt_t_auto, fr.opt_t_auto     = "Start on the first loot", "Démarrer au premier butin"
 en.opt_t_rest, fr.opt_t_rest     = "Pause in rested areas", "Pause en zone de repos"
 en.opt_t_recv, fr.opt_t_recv     = "Count received items", "Compter les objets reçus"
@@ -95,8 +98,8 @@ en.c_reset, fr.c_reset           = "session restarted from zero.", "session remi
 en.c_reset_all, fr.c_reset_all   = "session and history wiped.", "session et historique effacés."
 en.c_goal_removed, fr.c_goal_removed = "goal removed.", "objectif retiré."
 en.c_goal_zero, fr.c_goal_zero   = "goal restarted from zero.", "objectif remis à zéro."
-en.c_goal_example, fr.c_goal_example = "example: /hl goal 300 Tank flasks", "exemple : /hl objectif 300 Flasques de tank"
-en.c_goal_set, fr.c_goal_set     = "goal: %s %s", "objectif : %s %s"
+en.c_goal_example, fr.c_goal_example = "example: /hl goal 300", "exemple : /hl objectif 300"
+en.c_goal_set, fr.c_goal_set     = "goal: %s", "objectif : %s"
 en.c_source_example, fr.c_source_example = "example: /hl source auctionator  or  /hl source tsm myprice", "exemple : /hl source auctionator  ou  /hl source tsm prixjuste"
 en.c_source_set, fr.c_source_set = "AH source: %s", "source HV : %s"
 en.c_cut_example, fr.c_cut_example = "example: /hl cut 5", "exemple : /hl commission 5"
@@ -116,7 +119,7 @@ en.help = [[commands (French commands work too):
   |cffffd133/hl bar|r  show / hide the mini bar
   |cffffd133/hl start|r  |cffffd133pause|r  |cffffd133end|r  |cffffd133cancel|r  manage the session
   |cffffd133/hl reset|r  restart the session from zero  (|cffffd133/hl reset all|r also wipes the history)
-  |cffffd133/hl goal 300 Tank flasks|r  goal in gold  (|cffffd133goal stop|r to remove, |cffffd133goal zero|r to restart the count)
+  |cffffd133/hl goal 300|r  goal in gold  (|cffffd133goal stop|r to remove, |cffffd133goal zero|r to restart the count)
   |cffffd133/hl source auctionator|r  or  |cffffd133/hl source tsm myprice|r  price used for the AH value
   |cffffd133/hl cut 5|r  subtract a 5% AH fee
   |cffffd133/hl auto on|off|r  auto-start on the first loot
@@ -132,7 +135,7 @@ fr.help = [[commandes (les commandes en anglais marchent aussi) :
   |cffffd133/hl barre|r  affiche / cache la mini-barre
   |cffffd133/hl demarrer|r  |cffffd133pause|r  |cffffd133terminer|r  |cffffd133annuler|r  gère la session
   |cffffd133/hl reset|r  remet la session à zéro  (|cffffd133/hl reset tout|r efface aussi l'historique)
-  |cffffd133/hl objectif 300 Flasques|r  objectif en or  (|cffffd133objectif stop|r pour l'enlever, |cffffd133objectif zero|r pour repartir de 0)
+  |cffffd133/hl objectif 300|r  objectif en or  (|cffffd133objectif stop|r pour l'enlever, |cffffd133objectif zero|r pour repartir de 0)
   |cffffd133/hl source auctionator|r  ou  |cffffd133/hl source tsm prixjuste|r  prix utilisé pour la valeur HV
   |cffffd133/hl commission 5|r  retire 5 % de commission HV
   |cffffd133/hl auto on|off|r  démarrage automatique au premier butin

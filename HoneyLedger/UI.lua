@@ -165,6 +165,9 @@ local function Chips(parent, x, y, defs, onPick, isActive)
     function g:Relabel()
         for i, d in ipairs(self.defs) do if d.lk then self.buttons[i].text:SetText(L[d.lk]) end end
     end
+    function g:SetShown(on)
+        for _, b in ipairs(self.buttons) do b:SetShown(on and true or false) end
+    end
     return g
 end
 
@@ -319,7 +322,7 @@ local function BuildOptions(content, f)
         local fs = Text(p, 10, "muted", "LEFT")
         fs:SetPoint("TOPLEFT", x + 6, y - 2)
         p.labels[#p.labels + 1] = { fs, labelKey }
-        return x + 6, y - 18
+        return x + 6, y - 18, fs
     end
 
     -- Colonne de gauche : langue, thème, taille, objectif, données
@@ -344,23 +347,21 @@ local function BuildOptions(content, f)
         function(k) return math.abs((Settings().scale or 1) - k) < 0.01 end)
 
     x, y = Cell(1, 4, "opt_goal")
-    p.goalAmount = EditBox(p, 50, 22, nil)
-    p.goalAmount:SetPoint("TOPLEFT", x, y)
-    p.goalName = EditBox(p, 88, 22, nil)
-    p.goalName:SetPoint("LEFT", p.goalAmount, "RIGHT", 4, 0)
     local function ApplyGoal()
         local amount = tonumber(((p.goalAmount:GetText() or ""):gsub(",", ".")))
         if amount and amount > 0 then
-            ns.DB.goal = { copper = math.floor(amount * 10000), name = p.goalName:GetText() or "", since = time() }
+            ns.DB.goal = { copper = math.floor(amount * 10000), name = "", since = time() }
         end
+        p.goalAmount:ClearFocus()
         ns.Bus:Fire("SESSION")
     end
-    p.goalOk = Button(p, L.opt_ok, 34, 22, ApplyGoal)
-    p.goalOk:SetPoint("LEFT", p.goalName, "RIGHT", 4, 0)
-    p.goalOff = Button(p, "×", 22, 22, function()
+    p.goalAmount = EditBox(p, 80, 22, ApplyGoal)
+    p.goalAmount:SetPoint("TOPLEFT", x, y)
+    p.goalOk = Button(p, L.opt_ok, 40, 22, ApplyGoal)
+    p.goalOk:SetPoint("LEFT", p.goalAmount, "RIGHT", 4, 0)
+    p.goalOff = Button(p, "×", 24, 22, function()
         ns.DB.goal = nil
         p.goalAmount:SetText("")
-        p.goalName:SetText("")
         ns.Bus:Fire("SESSION")
     end)
     p.goalOff:SetPoint("LEFT", p.goalOk, "RIGHT", 4, 0)
@@ -370,40 +371,70 @@ local function BuildOptions(content, f)
     p.clearHist:SetPoint("TOPLEFT", x, y)
     f.clearHist = p.clearHist
 
-    -- Colonne de droite : prix HV, commission, comportement
-    x, y = Cell(2, 1, "opt_source")
-    p.groups.source = Chips(p, x, y, {
+    -- Colonne de droite : prix HV (TSM n'apparaît que s'il est installé), taxe, comportement
+    local sx, sy, srcLabel = Cell(2, 1, "opt_source")
+    p.groups.source = Chips(p, sx, sy, {
         { key = "auctionator", label = "Auctionator", w = 92 }, { key = "tsm", label = "TSM", w = 50 },
     }, function(k) Settings().ahSource = k; PricesChanged() end,
         function(k) return Settings().ahSource == k end)
+    p.srcStatus = Text(p, 11, "good", "LEFT")
+    p.srcStatus:SetPoint("TOPLEFT", sx, sy - 4)
+    p.srcStatus:SetWidth(COL_W - 16)
+    p.srcStatus:SetWordWrap(true)
 
-    x, y = Cell(2, 2, "opt_tsm")
+    local tx, ty2, tsmLabel = Cell(2, 2, "opt_tsm")
+    p.tsmLabel = tsmLabel
     p.tsm = EditBox(p, 200, 22, function(e)
         local v = e:GetText() or ""
         if v ~= "" then Settings().tsmString = v; PricesChanged() end
     end)
-    p.tsm:SetPoint("TOPLEFT", x, y)
+    p.tsm:SetPoint("TOPLEFT", tx, ty2)
 
-    x, y = Cell(2, 3, "opt_fee")
-    local feeDefs = { { key = 0, label = "0 %", w = 44 }, { key = 0.05, label = "5 %", w = 44 }, { key = 0.10, label = "10 %", w = 44 }, { key = 0.15, label = "15 %", w = 44 } }
-    p.groups.fee = Chips(p, x, y, feeDefs, function(k) Settings().ahCut = k; PricesChanged() end,
-        function(k) return math.abs((Settings().ahCut or 0) - k) < 0.0001 end)
+    local function T(i, key, get, set) p.toggles[i] = Toggle(p, COL_W + 6, 0, key, get, set) end
+    T(1, "opt_t_fee", function() return (Settings().ahCut or 0) > 0 end,
+        function(v) Settings().ahCut = v and 0.05 or 0; PricesChanged() end)
+    T(2, "opt_t_auto", function() return Settings().autostart end, function(v) Settings().autostart = v end)
+    T(3, "opt_t_rest", function() return Settings().pauseResting end, function(v) Settings().pauseResting = v end)
+    T(4, "opt_t_recv", function() return Settings().countPushed end, function(v) Settings().countPushed = v end)
+    T(5, "opt_t_bar", function() return ns.DB.ui.compactShown end, function(v) UI.SetCompact(v) end)
 
-    local ty = -(3 * 46) - 4
-    p.toggles[1] = Toggle(p, COL_W + 6, ty, "opt_t_auto", function() return Settings().autostart end, function(v) Settings().autostart = v end)
-    p.toggles[2] = Toggle(p, COL_W + 6, ty - 22, "opt_t_rest", function() return Settings().pauseResting end, function(v) Settings().pauseResting = v end)
-    p.toggles[3] = Toggle(p, COL_W + 6, ty - 44, "opt_t_recv", function() return Settings().countPushed end, function(v) Settings().countPushed = v end)
-    p.toggles[4] = Toggle(p, COL_W + 6, ty - 66, "opt_t_bar", function() return ns.DB.ui.compactShown end, function(v) UI.SetCompact(v) end)
+    -- Place les cases selon que TSM est présent ou non (sans TSM, le bloc "prix TSM" disparaît)
+    local laid
+    local function Layout(hasTSM)
+        if laid == hasTSM then return end
+        laid = hasTSM
+        local base = -((hasTSM and 2 or 1) * 46) - 6
+        for i, t in ipairs(p.toggles) do
+            t:ClearAllPoints()
+            t:SetPoint("TOPLEFT", p, "TOPLEFT", COL_W + 6, base - (i - 1) * 24)
+        end
+    end
 
     -- Les champs de saisie sont remplis à l'ouverture de l'onglet (pas à chaque seconde, pour ne pas effacer ce que tu tapes)
     p:SetScript("OnShow", function()
         p.tsm:SetText(Settings().tsmString or "")
         local g = ns.DB.goal
         p.goalAmount:SetText(g and tostring(g.copper / 10000) or "")
-        p.goalName:SetText(g and g.name or "")
     end)
 
     function p:Refresh()
+        local st = ns.Prices.Status()
+        Layout(st.tsm)
+        self.groups.source:SetShown(st.tsm)
+        self.srcStatus:SetShown(not st.tsm)
+        if not st.tsm then
+            local ok = st.auctionator
+            local c = ok and C.good or C.warn
+            self.srcStatus:SetTextColor(c[1], c[2], c[3])
+            self.srcStatus:SetText(ok and L.opt_src_ok or L.opt_src_none)
+        end
+        -- le prix TSM n'a de sens que si TSM est la source choisie : sinon il est grisé
+        local on = st.tsm and Settings().ahSource == "tsm"
+        self.tsmLabel:SetShown(st.tsm)
+        self.tsm:SetShown(st.tsm)
+        self.tsm:SetAlpha(on and 1 or 0.35)
+        self.tsm:EnableMouse(on and true or false)
+        if not on then self.tsm:ClearFocus() end
         for _, g in pairs(self.groups) do g:Refresh() end
         for _, t in ipairs(self.toggles) do t:Refresh() end
     end
@@ -596,6 +627,11 @@ function UI.BuildMain()
     goal.fill:SetPoint("TOPLEFT", 0, -22)
     goal.fill:SetSize(1, 8)
     Tex(goal.fill, "accent")
+    goal.check = goal:CreateTexture(nil, "OVERLAY")
+    goal.check:SetSize(16, 16)
+    goal.check:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
+    goal.check:SetPoint("RIGHT", goal.value, "LEFT", -6, 0)
+    goal.check:Hide()
 
     UI.tab = "session"
     RestorePos(f, "main", { "CENTER", "CENTER", 0, 0 })
@@ -778,6 +814,7 @@ end
 local function RefreshGoal(f, metric)
     local g = f.goal
     local prog, goal = Stats.GoalProgress(metric)
+    g.check:Hide()
     if not prog then
         g.label:SetText(L.goal_none)
         g.label:SetTextColor(C.muted[1], C.muted[2], C.muted[3])
@@ -785,11 +822,28 @@ local function RefreshGoal(f, metric)
         g.fill:SetWidth(1)
         return
     end
-    g.label:SetTextColor(C.text[1], C.text[2], C.text[3])
+    local done = prog >= goal.copper
+    local col = done and C.good or C.accent
     local frac = math.min(1, prog / math.max(1, goal.copper))
-    g.label:SetText(ns.Lf("goal_label", goal.name ~= "" and goal.name or L.goal_unnamed))
+    g.label:SetText(done and L.goal_done or L.goal_title)
+    local lc = done and C.good or C.text
+    g.label:SetTextColor(lc[1], lc[2], lc[3])
+    g.value:SetTextColor(col[1], col[2], col[3])
     g.value:SetText(Util.Money(prog) .. " / " .. Util.Money(goal.copper) .. "  (" .. math.floor(frac * 100) .. " %)")
+    g.fill:SetColorTexture(col[1], col[2], col[3], 1)
     g.fill:SetWidth(math.max(1, ROW_W * frac))
+    g.check:SetShown(done)
+end
+
+-- Prévient une seule fois dans le chat quand l'objectif est atteint (même fenêtre fermée)
+local function CheckGoal()
+    local goal = ns.DB.goal
+    if not goal or goal.done then return end
+    local prog = Stats.GoalProgress(ns.DB.settings.metric)
+    if prog and prog >= goal.copper then
+        goal.done = true
+        Util.Print(L.goal_msg)
+    end
 end
 
 function UI.Refresh()
@@ -862,7 +916,7 @@ ns.Bus:On("LOADED", function()
     UI.ApplyLocale()
 end)
 
-local function RefreshAll() UI.Refresh(); UI.RefreshCompact() end
+local function RefreshAll() CheckGoal(); UI.Refresh(); UI.RefreshCompact() end
 ns.Bus:On("TICK", RefreshAll)
 ns.Bus:On("LOOT", RefreshAll)
 ns.Bus:On("SESSION", RefreshAll)

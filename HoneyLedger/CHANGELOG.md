@@ -3,6 +3,11 @@
 Versioning: MAJOR.MINOR.PATCH. 0.x versions are betas.
 PATCH = bug fix, MINOR = new feature, 1.0.0 = first stable release.
 
+## 0.4.1 (beta)
+- Options tab simplified: the TSM source and TSM price only appear if TradeSkillMaster is installed (the TSM price is greyed out unless TSM is the chosen source). Without TSM, a line tells you whether Auctionator was detected.
+- The auction house fee is now a single checkbox (5 %) instead of four percentages. /hl cut still accepts any value.
+- The goal is now just an amount in gold (no name). When it is reached, the bar turns green, a green check appears and a message is printed in the chat once.
+
 ## 0.4.0 (beta)
 - New Options tab: language, theme, window size, goal, auction house source (Auctionator or TSM), TSM price, auction house fee, and the on/off settings. Everything that was only available as a command is now clickable.
 - Four themes: Night, Honey, Slate, Light (also /hl theme).

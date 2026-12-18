@@ -94,15 +94,15 @@ local function Handle(msg)
             DB.goal = nil
             Util.Print(L.c_goal_removed)
         elseif Is(restN, GOAL_ZERO) then
-            if DB.goal then DB.goal.since = time() end
+            if DB.goal then DB.goal.since = time(); DB.goal.done = nil end
             Util.Print(L.c_goal_zero)
         else
-            local amount, name = rest:match("^(%d+%.?%d*)%s*(.*)$")
+            local amount = rest:match("^(%d+%.?%d*)")
             if not amount then
                 Util.Print(L.c_goal_example)
             else
-                DB.goal = { copper = math.floor(tonumber(amount) * 10000), name = name or "", since = time() }
-                Util.Print(ns.Lf("c_goal_set", Util.Money(DB.goal.copper), name or ""))
+                DB.goal = { copper = math.floor(tonumber(amount) * 10000), name = "", since = time() }
+                Util.Print(ns.Lf("c_goal_set", Util.Money(DB.goal.copper)))
             end
         end
         ns.Bus:Fire("SESSION")
