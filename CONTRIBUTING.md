@@ -72,4 +72,9 @@ Update the version in `HoneyLedger/HoneyLedger.toc` and add an entry at the top 
 
 ## Pull requests
 
+By opening a pull request, you agree that your contribution can be included and distributed as part of Honey Ledger under its license (see `LICENSE`). The project is "all rights reserved": you may fork it on GitHub to propose changes here, but not to publish your own version.
+
+All changes to `main` go through a pull request, and the tests and the code check must pass before it can be merged.
+
+
 Small and focused is best. Describe what changes and how you tested it in game.

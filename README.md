@@ -40,6 +40,10 @@ Copie le dossier `HoneyLedger` dans `_forever_/Interface/AddOns/`, puis relance 
 
 See [CONTRIBUTING.md](CONTRIBUTING.md): how the code is organised, how to run the tests (`pip install lupa` then `python tests/run.py`), and how to report a bug.
 
-## License
+## License / Licence
 
-MIT, see `LICENSE`. Not affiliated with or endorsed by Blizzard Entertainment.
+**All rights reserved.** The code is public so you can see what the addon does and help improve it, but it is not open source: you may use the addon and propose changes through pull requests, but you may not republish it, or a modified version, without the author's written permission. See `LICENSE`.
+
+**Tous droits réservés.** Le code est public pour que tu voies ce que fait l'addon et que tu puisses aider à l'améliorer, mais il n'est pas open source : tu peux utiliser l'addon et proposer des changements par pull request, mais pas le republier, ni une version modifiée, sans l'accord écrit de l'auteur. Voir `LICENSE`.
+
+Not affiliated with or endorsed by Blizzard Entertainment.

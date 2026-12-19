@@ -1,21 +1,32 @@
-MIT License
+Honey Ledger
+Copyright (c) 2026 Niki (abeille-forever). All rights reserved.
 
-Copyright (c) 2026 Niki
+This project is NOT open source. The source code is public so that players can
+see exactly what the addon does, as World of Warcraft add-ons must, and so that
+people can report bugs and suggest changes.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+You MAY, free of charge:
+  - download, install and use Honey Ledger for your own personal use;
+  - read the source code;
+  - fork this repository on GitHub only to propose changes through a pull
+    request to this repository.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+You may NOT, without prior written permission from the author:
+  - copy, republish or redistribute Honey Ledger or any part of its code,
+    modified or not, on any website, addon platform or other channel;
+  - publish a modified version, a rename or a derived addon based on this code;
+  - sell it or use it in a paid product or service.
+
+Contributions: by submitting a pull request or any other contribution to this
+repository, you agree that the author may use, modify and distribute your
+contribution as part of Honey Ledger, under this license or any future license
+chosen by the author.
+
+To ask for permission, open an issue on this repository.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+IMPLIED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+Not affiliated with or endorsed by Blizzard Entertainment.
+World of Warcraft is a trademark of Blizzard Entertainment, Inc.
