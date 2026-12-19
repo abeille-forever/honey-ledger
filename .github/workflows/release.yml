@@ -24,7 +24,7 @@ jobs:
       - name: upload to CurseForge
         env:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
-          CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID || secrets.CF_PROJECT_ID }}
+          CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID || '1879249' }}  # Honey Ledger on CurseForge
         run: python .github/scripts/release.py "${{ github.ref_name }}"
       - name: GitHub release
         env:

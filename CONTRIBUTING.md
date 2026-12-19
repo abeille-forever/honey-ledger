@@ -79,7 +79,7 @@ The `release` workflow then runs the code check and the tests, checks that the t
 
 CurseForge game versions come from `## Interface` in the `.toc` (16002 becomes 1.60.2): when the game is patched, updating that line is enough.
 
-Setup (once): the repository needs a secret `CF_API_KEY` (a CurseForge API token) and a variable `CF_PROJECT_ID` (the project number from the CurseForge page), in Settings, Secrets and variables, Actions. You can try a release without uploading: `python .github/scripts/release.py v<version> --dry-run`.
+Setup (once): the repository needs a secret `CF_API_KEY` (a CurseForge API token), in Settings, Secrets and variables, Actions. The CurseForge project number (1879249) is written in `release.yml`. You can try a release without uploading: `python .github/scripts/release.py v<version> --dry-run`.
 
 ## Pull requests
 
