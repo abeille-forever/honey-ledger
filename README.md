@@ -24,15 +24,16 @@ Copie le dossier `HoneyLedger` dans `_forever_/Interface/AddOns/`, puis relance 
 
 ## Project layout
 
-| File | Role |
+| Folder / file | Role |
 |---|---|
 | `Core.lua` | Event bus, helpers, saved data |
 | `Locale.lua` | English and French texts |
 | `Items.lua`, `Prices.lua` | Item info and price sources (Auctionator, TSM) |
 | `Loot.lua`, `Session.lua` | Loot reading and session lifecycle |
 | `Stats.lua` | All the calculations, no display |
-| `UI.lua` | Main window and mini bar |
+| `UI/` | Interface: themes, widgets, Options tab, main window, mini bar |
 | `Commands.lua` | Slash commands (English and French) |
+| `tests/` | Automated tests (`python tests/run.py`) |
 
 ## Contributing / Contribuer
 

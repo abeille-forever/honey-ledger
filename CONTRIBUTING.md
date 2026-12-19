@@ -24,7 +24,12 @@ Each file has one job, and they talk through a small event bus (`ns.Bus:On` / `n
 | `Loot.lua` | Reads loot and money messages from the chat |
 | `Session.lua` | Starts, pauses, stops sessions and records what you loot |
 | `Stats.lua` | All the calculations (gold per hour, spots, goal). No display code here |
-| `UI.lua` | Main window, Options tab, mini bar and themes. No calculations here |
+| `UI/Theme.lua` | Colour palettes. Add a theme by adding one palette |
+| `UI/Widgets.lua` | Reusable building blocks: buttons, chips, checkboxes, text fields, rows |
+| `UI/UI.lua` | Interface controller: shared settings (theme, size, mini bar), open/close, event wiring |
+| `UI/Options.lua` | Options tab |
+| `UI/Main.lua` | Main window: gold per hour card, Session, Spots and History tabs, goal bar |
+| `UI/Compact.lua` | Mini bar |
 | `Commands.lua` | Slash commands, each with English and French names |
 
 Main events: `LOADED`, `TICK` (every second), `LOOT`, `SESSION`, `ITEMS`, `LOCALE`.
@@ -32,7 +37,8 @@ Main events: `LOADED`, `TICK` (every second), `LOOT`, `SESSION`, `ITEMS`, `LOCAL
 ## Rules of thumb
 
 - **Every visible text goes through `Locale.lua`**, in both languages. Never write a sentence directly in another file.
-- **Calculations stay in `Stats.lua`, display stays in `UI.lua`.**
+- **Calculations stay in `Stats.lua`, display stays in the `UI` folder.**
+- **Load order matters**: files run in the order of `HoneyLedger.toc`. A file must not use, at load time, something defined in a file listed after it (wrap it in a function instead).
 - **A new setting** needs a default in `Core.lua`, a control in the Options tab and, if useful, a command.
 - **Keep it light**: the addon runs during farming, so avoid heavy work in `TICK` or loot handlers.
 
@@ -45,7 +51,7 @@ pip install lupa
 python tests/run.py
 ```
 
-They also run automatically on GitHub for every push and pull request. Add a check in `tests/scenario.lua` when you add a feature. The fake API accepts any call, so always test in game too.
+They load the files in the `.toc` order, like the game, and run in strict mode: reading a global name that does not exist (a typo, a forgotten `local`) fails the tests. They also run automatically on GitHub for every push and pull request. Add a check in `tests/scenario.lua` when you add a feature. The fake API accepts any call, so always test in game too.
 
 ## Versions
 

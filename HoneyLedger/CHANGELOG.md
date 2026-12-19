@@ -3,6 +3,9 @@
 Versioning: MAJOR.MINOR.PATCH. 0.x versions are betas.
 PATCH = bug fix, MINOR = new feature, 1.0.0 = first stable release.
 
+## 0.4.3 (beta)
+- Internal clean-up, nothing changes in game: the interface code is split into small files (theme, widgets, controller, Options tab, main window, mini bar) so it is easier to read and extend.
+
 ## 0.4.2 (beta)
 - Removed the Light theme (too bright, gold amounts were hard to read). If you were using it, you are switched back to Night.
 

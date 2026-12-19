@@ -1,0 +1,148 @@
+-- Honey Ledger : onglet Options. Chaque contrôle lit et écrit directement les réglages sauvegardés.
+local _, ns = ...
+local UI, L, Session = ns.UI, ns.L, ns.Session
+local C, THEME_ORDER = ns.Theme.C, ns.Theme.ORDER
+local Settings, PricesChanged = UI.Settings, UI.PricesChanged
+local Wd = ns.Widgets
+local Backdrop, Tex, Text, Button = Wd.Backdrop, Wd.Tex, Wd.Text, Wd.Button
+local ConfirmButton, Chips, CheckBox, EditBox = Wd.ConfirmButton, Wd.Chips, Wd.CheckBox, Wd.EditBox
+local Row, SetBar, SavePos, RestorePos = Wd.Row, Wd.SetBar, Wd.SavePos, Wd.RestorePos
+
+local COL_W = 234
+
+function UI.BuildOptions(content, f)
+    local p = CreateFrame("Frame", nil, content)
+    p:SetAllPoints()
+    p.labels = {}
+    p.groups = {}
+    p.toggles = {}
+
+    local function Cell(col, row, labelKey)
+        local x, y = (col - 1) * COL_W, -(row - 1) * 46
+        local fs = Text(p, 10, "muted", "LEFT")
+        fs:SetPoint("TOPLEFT", x + 6, y - 2)
+        p.labels[#p.labels + 1] = { fs, labelKey }
+        return x + 6, y - 18, fs
+    end
+
+    -- Colonne de gauche : langue, thème, taille, objectif, données
+    local x, y = Cell(1, 1, "opt_language")
+    p.groups.lang = Chips(p, x, y, {
+        { key = "auto", lk = "opt_auto", w = 56 }, { key = "fr", label = "Français", w = 76 }, { key = "en", label = "English", w = 70 },
+    }, function(k)
+        Settings().lang = k
+        ns.Bus:Fire("LOCALE")
+    end, function(k) return (Settings().lang or "auto") == k end)
+
+    x, y = Cell(1, 2, "opt_theme")
+    local themeDefs = {}
+    local widths = { night = 62, honey = 62, slate = 70 }
+    for i, name in ipairs(THEME_ORDER) do themeDefs[i] = { key = name, lk = "th_" .. name, w = widths[name] } end
+    p.groups.theme = Chips(p, x, y, themeDefs, function(k) UI.SetTheme(k) end,
+        function(k) return Settings().theme == k end)
+
+    x, y = Cell(1, 3, "opt_size")
+    local sizeDefs = { { key = 0.85, label = "S", w = 36 }, { key = 1, label = "M", w = 36 }, { key = 1.2, label = "L", w = 36 }, { key = 1.4, label = "XL", w = 36 } }
+    p.groups.size = Chips(p, x, y, sizeDefs, function(k) UI.SetScale(k) end,
+        function(k) return math.abs((Settings().scale or 1) - k) < 0.01 end)
+
+    x, y = Cell(1, 4, "opt_goal")
+    local function ApplyGoal()
+        local amount = tonumber(((p.goalAmount:GetText() or ""):gsub(",", ".")))
+        if amount and amount > 0 then
+            ns.DB.goal = { copper = math.floor(amount * 10000), name = "", since = time() }
+        end
+        p.goalAmount:ClearFocus()
+        ns.Bus:Fire("SESSION")
+    end
+    p.goalAmount = EditBox(p, 80, 22, ApplyGoal)
+    p.goalAmount:SetPoint("TOPLEFT", x, y)
+    p.goalOk = Button(p, L.opt_ok, 40, 22, ApplyGoal)
+    p.goalOk:SetPoint("LEFT", p.goalAmount, "RIGHT", 4, 0)
+    p.goalOff = Button(p, "×", 24, 22, function()
+        ns.DB.goal = nil
+        p.goalAmount:SetText("")
+        ns.Bus:Fire("SESSION")
+    end)
+    p.goalOff:SetPoint("LEFT", p.goalOk, "RIGHT", 4, 0)
+
+    x, y = Cell(1, 5, "opt_data")
+    p.clearHist = ConfirmButton(p, "btn_clear", 150, 22, function() Session.ClearHistory() end)
+    p.clearHist:SetPoint("TOPLEFT", x, y)
+    f.clearHist = p.clearHist
+
+    -- Colonne de droite : prix HV (TSM n'apparaît que s'il est installé), taxe, comportement
+    local sx, sy, srcLabel = Cell(2, 1, "opt_source")
+    p.groups.source = Chips(p, sx, sy, {
+        { key = "auctionator", label = "Auctionator", w = 92 }, { key = "tsm", label = "TSM", w = 50 },
+    }, function(k) Settings().ahSource = k; PricesChanged() end,
+        function(k) return Settings().ahSource == k end)
+    p.srcStatus = Text(p, 11, "good", "LEFT")
+    p.srcStatus:SetPoint("TOPLEFT", sx, sy - 4)
+    p.srcStatus:SetWidth(COL_W - 16)
+    p.srcStatus:SetWordWrap(true)
+
+    local tx, ty2, tsmLabel = Cell(2, 2, "opt_tsm")
+    p.tsmLabel = tsmLabel
+    p.tsm = EditBox(p, 200, 22, function(e)
+        local v = e:GetText() or ""
+        if v ~= "" then Settings().tsmString = v; PricesChanged() end
+    end)
+    p.tsm:SetPoint("TOPLEFT", tx, ty2)
+
+    local function T(i, key, get, set) p.toggles[i] = CheckBox(p, COL_W + 6, 0, key, get, set) end
+    T(1, "opt_t_fee", function() return (Settings().ahCut or 0) > 0 end,
+        function(v) Settings().ahCut = v and 0.05 or 0; PricesChanged() end)
+    T(2, "opt_t_auto", function() return Settings().autostart end, function(v) Settings().autostart = v end)
+    T(3, "opt_t_rest", function() return Settings().pauseResting end, function(v) Settings().pauseResting = v end)
+    T(4, "opt_t_recv", function() return Settings().countPushed end, function(v) Settings().countPushed = v end)
+    T(5, "opt_t_bar", function() return ns.DB.ui.compactShown end, function(v) UI.SetCompact(v) end)
+
+    -- Place les cases selon que TSM est présent ou non (sans TSM, le bloc "prix TSM" disparaît)
+    local laid
+    local function Layout(hasTSM)
+        if laid == hasTSM then return end
+        laid = hasTSM
+        local base = -((hasTSM and 2 or 1) * 46) - 6
+        for i, t in ipairs(p.toggles) do
+            t:ClearAllPoints()
+            t:SetPoint("TOPLEFT", p, "TOPLEFT", COL_W + 6, base - (i - 1) * 24)
+        end
+    end
+
+    -- Les champs de saisie sont remplis à l'ouverture de l'onglet (pas à chaque seconde, pour ne pas effacer ce que tu tapes)
+    p:SetScript("OnShow", function()
+        p.tsm:SetText(Settings().tsmString or "")
+        local g = ns.DB.goal
+        p.goalAmount:SetText(g and tostring(g.copper / 10000) or "")
+    end)
+
+    function p:Refresh()
+        local st = ns.Prices.Status()
+        Layout(st.tsm)
+        self.groups.source:SetShown(st.tsm)
+        self.srcStatus:SetShown(not st.tsm)
+        if not st.tsm then
+            local ok = st.auctionator
+            local c = ok and C.good or C.warn
+            self.srcStatus:SetTextColor(c[1], c[2], c[3])
+            self.srcStatus:SetText(ok and L.opt_src_ok or L.opt_src_none)
+        end
+        -- le prix TSM n'a de sens que si TSM est la source choisie : sinon il est grisé
+        local on = st.tsm and Settings().ahSource == "tsm"
+        self.tsmLabel:SetShown(st.tsm)
+        self.tsm:SetShown(st.tsm)
+        self.tsm:SetAlpha(on and 1 or 0.35)
+        self.tsm:EnableMouse(on and true or false)
+        if not on then self.tsm:ClearFocus() end
+        for _, g in pairs(self.groups) do g:Refresh() end
+        for _, t in ipairs(self.toggles) do t:Refresh() end
+    end
+    function p:Relabel()
+        for _, l in ipairs(self.labels) do l[1]:SetText(L[l[2]]) end
+        for _, g in pairs(self.groups) do g:Relabel() end
+        self.goalOk.text:SetText(L.opt_ok)
+        self.clearHist:Rearm(false)
+    end
+    return p
+end

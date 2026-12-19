@@ -112,12 +112,26 @@ lua.execute(prelude)
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 base = os.path.join(HERE, '..', 'HoneyLedger')
-for fn in ['Core','Locale','Items','Prices','Stats','Session','Loot','UI','Commands']:
-    src = open(f'{base}/{fn}.lua', encoding='utf-8').read()
-    chunk = lua.eval("function(src, name, ns) local f, err = load(src, '='..name); if not f then error(err) end; return f('HoneyLedger', ns) end")
-    ns = lua.eval("_NS") if False else None
-    if fn == 'Core':
-        lua.execute("_NS = {}")
-    chunk(src, fn, lua.eval("_NS"))
+# Load the addon files in the exact order of the .toc, like the game does
+toc = open(os.path.join(base, 'HoneyLedger.toc'), encoding='utf-8').read().splitlines()
+files = [l.strip().replace('\\', '/') for l in toc if l.strip().endswith('.lua') and not l.startswith('#')]
+
+# Strict mode: reading a global that does not exist is an error, so a forgotten
+# "local" or a typo in a name is caught. Optional addons may legitimately be absent.
+lua.execute("""
+-- Optional addons, real WoW functions the fake API does not provide, and the saved data (empty on first launch)
+local ALLOWED = { TSM_API = true, Auctionator = true, issecretvalue = true,
+                  C_AddOns = true, GetAddOnMetadata = true, HoneyLedgerDB = true }
+setmetatable(_G, { __index = function(_, k)
+    if ALLOWED[k] then return nil end
+    error("unknown global: " .. tostring(k), 2)
+end })
+_NS = {}
+""")
+loader = lua.eval("function(src, name, ns) local f, err = load(src, '@'..name); if not f then error(err) end; return f('HoneyLedger', ns) end")
+for fn in files:
+    src = open(os.path.join(base, fn), encoding='utf-8').read()
+    loader(src, fn, lua.eval("_NS"))
+print("loaded:", ", ".join(files))
 test = open(os.path.join(HERE, 'scenario.lua'), encoding='utf-8').read()
 lua.execute(test)
