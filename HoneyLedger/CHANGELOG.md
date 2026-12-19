@@ -3,6 +3,9 @@
 Versioning: MAJOR.MINOR.PATCH. 0.x versions are betas.
 PATCH = bug fix, MINOR = new feature, 1.0.0 = first stable release.
 
+## 0.4.5 (beta)
+- No visible change in game: code quality checks and automatic publishing to CurseForge.
+
 ## 0.4.4 (beta)
 - Your saved data now has a format number. When a future version changes how data is stored, your history and settings will be converted automatically instead of being lost.
 - Broken or unknown settings (for example from an old version) are repaired on login.
