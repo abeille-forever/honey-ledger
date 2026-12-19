@@ -81,13 +81,15 @@ local defaults = {
         pauseResting = false,      -- pause auto en zone de repos (ville, auberge)
         countPushed = false,       -- compter aussi les objets "reçus" (quêtes, achats)
         lang = "auto",             -- "auto" (langue du jeu), "fr" ou "en"
-        theme = "night",           -- "night", "honey", "slate" ou "light"
+        theme = "night",           -- "night", "honey" ou "slate"
         scale = 1,                 -- taille de la fenêtre (0.8 à 1.5)
     },
     ui = { compactShown = true },
     history = {},
     items = {},
 }
+
+ns.defaults = defaults
 
 local function Merge(dst, src)
     for k, v in pairs(src) do
@@ -122,7 +124,9 @@ end)
 ns.RegisterEvent("ADDON_LOADED", function(_, name)
     if name ~= ADDON then return end
     HoneyLedgerDB = HoneyLedgerDB or {}
-    Merge(HoneyLedgerDB, defaults)
+    ns.Migrations.Run(HoneyLedgerDB)                 -- 1. convertit les anciennes données
+    Merge(HoneyLedgerDB, defaults)                   -- 2. ajoute les réglages manquants
+    ns.Migrations.Sanitize(HoneyLedgerDB, defaults)  -- 3. répare les valeurs invalides
     ns.DB = HoneyLedgerDB
     ns.Bus:Fire("LOADED")
 end)

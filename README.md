@@ -28,6 +28,7 @@ Copie le dossier `HoneyLedger` dans `_forever_/Interface/AddOns/`, puis relance 
 |---|---|
 | `Core.lua` | Event bus, helpers, saved data |
 | `Locale.lua` | English and French texts |
+| `Migrations.lua` | Saved data versioning and repair |
 | `Items.lua`, `Prices.lua` | Item info and price sources (Auctionator, TSM) |
 | `Loot.lua`, `Session.lua` | Loot reading and session lifecycle |
 | `Stats.lua` | All the calculations, no display |

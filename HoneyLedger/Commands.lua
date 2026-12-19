@@ -144,7 +144,7 @@ local function Handle(msg)
         Util.Print(ns.Lf("c_st_tsm", st.tsm and ("|cff55dd77" .. L.word_found .. "|r") or ("|cffee6666" .. L.word_missing .. "|r")))
         Util.Print(ns.Lf("c_st_src", DB.settings.ahSource, DB.settings.ahCut * 100))
         Util.Print(ns.Lf("c_st_zone", ns.zone))
-        Util.Print(ns.Lf("c_version", ns.version))
+        Util.Print(ns.Lf("c_version", ns.version, tostring(ns.DB.schema)))
     elseif cmd == "theme" then
         local names = { night = "night", nuit = "night", honey = "honey", miel = "honey", slate = "slate", ardoise = "slate" }
         local pick = names[restN]
@@ -161,7 +161,7 @@ local function Handle(msg)
             Util.Print(L.c_size_example)
         end
     elseif cmd == "version" then
-        Util.Print(ns.Lf("c_version", ns.version))
+        Util.Print(ns.Lf("c_version", ns.version, tostring(ns.DB.schema)))
     elseif cmd == "lang" then
         local pick = restN
         if pick == "fr" or pick == "francais" or pick == "french" then pick = "fr"

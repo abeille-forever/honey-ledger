@@ -19,6 +19,7 @@ Each file has one job, and they talk through a small event bus (`ns.Bus:On` / `n
 |---|---|
 | `Core.lua` | Event bus, helpers (money, duration), saved data defaults |
 | `Locale.lua` | Every text shown to the player, in English and French |
+| `Migrations.lua` | Saved data format number, conversion steps between formats, repair of broken settings |
 | `Items.lua` | Item info cache and categories (grey, materials, food...) |
 | `Prices.lua` | Auction house price sources. Each source is a small function: add a new one here |
 | `Loot.lua` | Reads loot and money messages from the chat |
@@ -39,7 +40,8 @@ Main events: `LOADED`, `TICK` (every second), `LOOT`, `SESSION`, `ITEMS`, `LOCAL
 - **Every visible text goes through `Locale.lua`**, in both languages. Never write a sentence directly in another file.
 - **Calculations stay in `Stats.lua`, display stays in the `UI` folder.**
 - **Load order matters**: files run in the order of `HoneyLedger.toc`. A file must not use, at load time, something defined in a file listed after it (wrap it in a function instead).
-- **A new setting** needs a default in `Core.lua`, a control in the Options tab and, if useful, a command.
+- **A new setting** needs a default in `Core.lua`, a control in the Options tab and, if useful, a command. If it only accepts some values, add a check in `Migrations.Sanitize`.
+- **Changing the saved data format** (renaming a field, changing what a value means): never break players' history. Raise `SCHEMA` in `Migrations.lua`, add a conversion step for it, and add a test with data in the old format. Instructions are at the top of the file.
 - **Keep it light**: the addon runs during farming, so avoid heavy work in `TICK` or loot handlers.
 
 ## Running the tests

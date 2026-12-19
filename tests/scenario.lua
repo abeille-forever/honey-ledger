@@ -244,3 +244,39 @@ assert(ns.UI.main.goal.check._shown ~= false, "coche visible")
 _Tick(2)
 cmd("goal stop"); cmd("reset tout")
 print("OK goal-reached")
+
+----------------------------------------------------------------------
+-- 0.4.4 : version des données sauvegardées
+----------------------------------------------------------------------
+print("=== 0.4.4 ===")
+local M = ns.Migrations
+assert(ns.DB.schema == M.SCHEMA, "les données du test ont le format actuel")
+-- première installation
+local fresh = {}
+assert(M.Run(fresh) == "new" and fresh.schema == M.SCHEMA)
+-- données d'avant la 0.4.4 (sans numéro) : thème clair supprimé, nom d'objectif
+local old = { settings = { theme = "light", metric = "hv" }, goal = { copper = 3000000, name = "Flasques", since = 1 },
+              history = { { start = 1, elapsed = 600, coin = 5000, pnj = 9000, hv = 12000, best = 12000 } } }
+assert(M.Run(old) == "migrated" and old.schema == M.SCHEMA)
+assert(old.settings.theme == "night" and old.goal.name == nil and old.goal.copper == 3000000)
+assert(#old.history == 1 and old.history[1].hv == 12000, "l'historique est conservé")
+assert(M.Run(old) == "ok", "rejouer ne change rien")
+-- données d'une version plus récente : on n'y touche pas
+local future = { schema = 99, settings = { theme = "galaxy" } }
+assert(M.Run(future) == "newer" and future.schema == 99 and future.settings.theme == "galaxy")
+-- une étape qui plante : on reste à la dernière étape réussie
+local saved = M.steps[1]
+M.steps[1] = function() error("boom") end
+local broken = { settings = {} }
+assert(M.Run(broken) == "error" and broken.schema == nil)
+M.steps[1] = saved
+assert(M.Run(broken) == "migrated" and broken.schema == M.SCHEMA, "retentée au chargement suivant")
+-- réparation des réglages abîmés
+local bad = { settings = { metric = "n'importe", scale = 9, ahCut = -1, theme = "light", lang = "de", autostart = "oui", tsmString = "" },
+              goal = { copper = 0 }, history = "cassé" }
+M.Sanitize(bad, ns.defaults)
+local s = bad.settings
+assert(s.metric == "best" and s.scale == 1 and s.ahCut == 0 and s.theme == "night" and s.lang == "auto")
+assert(s.autostart == true and s.tsmString == "dbmarket" and bad.goal == nil and type(bad.history) == "table")
+SlashCmdList["HONEYLEDGER"]("version")
+print("OK 0.4.4")
