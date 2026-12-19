@@ -73,9 +73,9 @@ Releases are published automatically (maintainer only):
 
 1. Raise `## Version` in `HoneyLedger/HoneyLedger.toc`.
 2. Add a `## <version>` section at the top of `HoneyLedger/CHANGELOG.md`, written for players.
-3. Push, then push a tag with the same number: `git tag v0.4.5 && git push origin v0.4.5`.
+3. Push to `main`. No tag needed.
 
-The `release` workflow then runs the code check and the tests, checks that the tag matches the `.toc` and that the changelog has notes for it, builds the zip, uploads it to CurseForge (Beta for 0.x, Release from 1.0.0) and creates the GitHub release with the same zip. If anything is wrong, nothing is published.
+On every push to `main`, the `release` workflow looks at the `.toc` version. If it has no GitHub release yet, it runs the code check and the tests, checks that the changelog has notes for it, builds the zip, uploads it to CurseForge (Beta for 0.x, Release from 1.0.0) and creates the GitHub release (and its `v<version>` tag) with the same zip. If anything is wrong, nothing is published. If the version is already released, the workflow stops right away, so ordinary pushes publish nothing.
 
 CurseForge game versions come from `## Interface` in the `.toc` (16002 becomes 1.60.2): when the game is patched, updating that line is enough.
 

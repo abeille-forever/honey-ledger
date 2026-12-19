@@ -1,35 +1,59 @@
 name: release
-# Publishing a version: bump "## Version" in HoneyLedger.toc, add its section to CHANGELOG.md,
-# push, then push a tag with the same number:  git tag v0.4.5 && git push origin v0.4.5
-# This workflow checks everything, uploads to CurseForge, then creates the GitHub release.
+# Publishing a version: raise "## Version" in HoneyLedger/HoneyLedger.toc, add its section
+# at the top of HoneyLedger/CHANGELOG.md, and push to main. That's all.
+# On every push to main, this workflow looks at the .toc version: if it has no GitHub release
+# yet, it checks everything, uploads to CurseForge, then creates the GitHub release and its
+# v<version> tag. If the version is already released, it stops right away.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: is this version already released?
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(sed -n 's/^## Version:[[:space:]]*//p' HoneyLedger/HoneyLedger.toc | tr -d '\r[:space:]')
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" >/dev/null 2>&1; then
+            echo "v$V is already released, nothing to do"; echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "v$V is new, releasing it"; echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: code check (luacheck)
+        if: steps.version.outputs.new == 'true'
         run: sudo apt-get update -q && sudo apt-get install -y -q lua-check && luacheck HoneyLedger
       - uses: actions/setup-python@v5
+        if: steps.version.outputs.new == 'true'
         with:
           python-version: "3.12"
       - name: tests
+        if: steps.version.outputs.new == 'true'
         run: pip install lupa && python tests/run.py
-      - name: check version, changelog and build the zip
-        run: python .github/scripts/release.py "${{ github.ref_name }}" --dry-run
+      - name: check changelog and build the zip
+        if: steps.version.outputs.new == 'true'
+        run: python .github/scripts/release.py "${{ steps.version.outputs.tag }}" --dry-run
       - name: upload to CurseForge
+        if: steps.version.outputs.new == 'true'
         env:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
           CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID || '1879249' }}  # Honey Ledger on CurseForge
-        run: python .github/scripts/release.py "${{ github.ref_name }}"
-      - name: GitHub release
+        run: python .github/scripts/release.py "${{ steps.version.outputs.tag }}"
+      - name: GitHub release and tag
+        if: steps.version.outputs.new == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
           PRE=""; [[ "$TAG" == v0.* ]] && PRE="--prerelease"
-          gh release create "$TAG" dist/*.zip --title "Honey Ledger ${TAG#v}" --notes-file dist/notes.md $PRE
+          gh release create "$TAG" dist/*.zip --target "$GITHUB_SHA" --title "Honey Ledger ${TAG#v}" --notes-file dist/notes.md $PRE
