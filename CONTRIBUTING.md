@@ -65,10 +65,21 @@ python tests/run.py
 
 They load the files in the `.toc` order, like the game, and run in strict mode: reading a global name that does not exist (a typo, a forgotten `local`) fails the tests. They also run automatically on GitHub for every push and pull request. Add a check in `tests/scenario.lua` when you add a feature. The fake API accepts any call, so always test in game too.
 
-## Versions
+## Versions and releases
 
 `MAJOR.MINOR.PATCH`, 0.x versions are betas. Bug fix: raise PATCH. New feature: raise MINOR.
-Update the version in `HoneyLedger/HoneyLedger.toc` and add an entry at the top of `HoneyLedger/CHANGELOG.md`.
+
+Releases are published automatically (maintainer only):
+
+1. Raise `## Version` in `HoneyLedger/HoneyLedger.toc`.
+2. Add a `## <version>` section at the top of `HoneyLedger/CHANGELOG.md`, written for players.
+3. Push, then push a tag with the same number: `git tag v0.4.5 && git push origin v0.4.5`.
+
+The `release` workflow then runs the code check and the tests, checks that the tag matches the `.toc` and that the changelog has notes for it, builds the zip, uploads it to CurseForge (Beta for 0.x, Release from 1.0.0) and creates the GitHub release with the same zip. If anything is wrong, nothing is published.
+
+CurseForge game versions come from `## Interface` in the `.toc` (16002 becomes 1.60.2): when the game is patched, updating that line is enough.
+
+Setup (once): the repository needs a secret `CF_API_KEY` (a CurseForge API token) and a variable `CF_PROJECT_ID` (the project number from the CurseForge page), in Settings, Secrets and variables, Actions. You can try a release without uploading: `python .github/scripts/release.py v<version> --dry-run`.
 
 ## Pull requests
 
