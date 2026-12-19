@@ -10,6 +10,8 @@ Suivi de farm automatique pour **WoW Forever** : or par heure, valeur du butin (
 
 > **Beta: all feedback is welcome, even brutal.** Open an issue (bug or idea) or leave a comment on CurseForge.
 > **Bêta : tous les retours sont les bienvenus, même brutaux.** Ouvre une issue (bug ou idée) ou laisse un commentaire sur CurseForge.
+>
+> [Report a bug or share an idea / Signaler un bug ou proposer une idée](https://github.com/abeille-forever/honey-ledger/issues/new/choose)
 
 ## Install / Installation
 
