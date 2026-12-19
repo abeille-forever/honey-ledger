@@ -1,0 +1,38 @@
+name: Bug report / Signaler un bug
+description: Something is broken or looks wrong. / Quelque chose ne marche pas ou s'affiche mal.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time! Blunt feedback is welcome. / Merci ! Les retours francs sont les bienvenus.
+  - type: input
+    id: version
+    attributes:
+      label: Addon version (type /hl version in game)
+      placeholder: "0.4.2"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Que s'est-il passé ?
+      description: What you did, what you expected, what you got. / Ce que tu as fait, ce que tu attendais, ce que tu as eu.
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Lua error (if any) / Erreur Lua (s'il y en a une)
+      description: Type /console scriptErrors 1 then reproduce the bug, and paste the red error text here.
+      render: text
+  - type: input
+    id: setup
+    attributes:
+      label: Game language and price addons / Langue du jeu et addons de prix
+      placeholder: "French client, Auctionator, no TSM"
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot / Capture d'écran
+      description: Drag and drop an image here. / Glisse une image ici.

@@ -1,0 +1,14 @@
+name: Idea or feedback / Idée ou avis
+description: A feature you want, something unclear, or what you think of the addon. / Une fonction, un truc pas clair, ou ton avis.
+labels: ["idea"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea or feedback / Ton idée ou ton avis
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it help you? / En quoi ça t'aiderait ?

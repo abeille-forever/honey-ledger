@@ -1,0 +1,246 @@
+local ns = _NS
+local function ev(e, ...) _FireEvent(e, ...) end
+ev("ADDON_LOADED", "HoneyLedger")
+ev("PLAYER_ENTERING_WORLD")
+assert(ns.DB, "DB manquante")
+assert(ns.DB.settings.autostart == true)
+
+-- premier butin -> démarre auto
+ev("CHAT_MSG_LOOT", "Vous recevez le butin : |cffffffff|Hitem:2770::::::::60:|h[Minerai de cuivre]|h|rx3.")
+assert(ns.DB.current, "session non démarrée")
+ev("CHAT_MSG_LOOT", "Vous recevez le butin : |cff0070dd|Hitem:7910::::::::60:|h[Cristal des arcanes]|h|r.")
+ev("CHAT_MSG_LOOT", "Vous recevez le butin : |cff9d9d9d|Hitem:1234::::::::60:|h[Dent cassée]|h|rx2.")
+ev("CHAT_MSG_LOOT", "Vous recevez le butin : |cff1eff00|Hitem:6666::::::::60:|h[Lame verte]|h|r.")
+ev("CHAT_MSG_LOOT", "Vous recevez le butin : |cffffffff|Hitem:5555::::::::60:|h[Pain rassis]|h|r.")
+ev("CHAT_MSG_LOOT", "Bob reçoit le butin : |cffffffff|Hitem:2770::::::::60:|h[Minerai de cuivre]|h|r.") -- pas moi
+ev("CHAT_MSG_LOOT", "Vous recevez l'objet : |cffffffff|Hitem:4306::::::::60:|h[Étoffe de soie]|h|r.") -- reçu, ignoré par défaut
+ev("CHAT_MSG_MONEY", "Vous recevez le butin : 1 Or, 25 Argent, 40 Cuivre")
+ev("CHAT_MSG_MONEY", "Votre part du butin est de 55 Argent.")
+ev("CHAT_MSG_LOOT", "Vous recevez le butin : |cffffffff|Hitem:99999::::::::60:|h[Inconnu]|h|r.") -- objet pas en cache
+
+-- 10 minutes en Un'Goro
+for i=1,600 do _Tick(1) end
+_SetZone("Winterspring")
+ev("CHAT_MSG_LOOT", "Vous recevez le butin : |cffffffff|Hitem:4306::::::::60:|h[Étoffe de soie]|h|rx10.")
+ev("CHAT_MSG_LOOT", "Vous recevez le butin : |cffffffff|Hitem:4306::::::::60:|h[Étoffe de soie]|h|rx10.") -- pushed? non: c'est LOOT_ITEM_SELF_MULTIPLE
+for i=1,300 do _Tick(1) end
+
+local S = ns.Stats
+S.Invalidate()
+local st = S.GetCurrent()
+print("coin", st.coin, "(attendu 125*100+40 +55*100 = ", 10000+2500+40+5500, ")")
+assert(st.coin == 10000+2500+40+5500, "coin faux")
+-- minerai 3 : pnj 3*250=750, hv 3*1100=3300 ; cristal : pnj 4000 hv 250000 ; dent x2: pnj 100 ; lame: pnj 1500 hv 8000; pain: pnj 5 ; soie x20: pnj 2000 hv 18000
+print("pnj", st.pnj, "attendu", 750+4000+100+1500+5+2000)
+assert(st.pnj == 750+4000+100+1500+5+2000)
+print("hv", st.hv, "attendu", 3300+250000+100+8000+5+18000)
+assert(st.hv == 3300+250000+100+8000+5+18000)
+print("best", st.best)
+assert(st.best == st.hv, "best doit = hv ici (hv >= pnj partout)")
+print("missing", st.missing, "count", st.count)
+assert(st.missing == 1)
+for _,c in ipairs(ns.Items.CATS) do
+  local x = st.cats[c.key]
+  print("cat", c.key, x.n, x.pnj, x.hv, x.best)
+end
+assert(st.cats.grey.n == 2 and st.cats.mats.n == 24 and st.cats.food.n == 1 and st.cats.green.n == 1 and st.cats.blue.n == 0)
+
+local s = ns.DB.current
+print("elapsed", s.elapsed, "zoneSec", s.zoneSec["Un'Goro Crater"], s.zoneSec["Winterspring"])
+local m = ns.DB.settings.metric
+local total = S.Pick(st, m)
+print("gold/h", ns.Util.Money(S.Rate(total, s.elapsed)))
+print("money fmt", ns.Util.Money(12345678), ns.Util.Money(123456), ns.Util.Money(5050), ns.Util.Money(42))
+
+-- UI : ouvrir, onglets
+ns.UI.Toggle(); assert(ns.UI.main._shown)
+ns.UI.SetTab("spots"); ns.UI.SetTab("history"); ns.UI.SetTab("session")
+local spots = S.Spots("best")
+for _,a in ipairs(spots) do print("spot", a.name, math.floor(a.gph), a.sec) end
+assert(#spots == 2)
+
+-- objectif
+SlashCmdList["HONEYLEDGER"]("objectif 300 Flasques de tank")
+assert(ns.DB.goal and ns.DB.goal.copper == 3000000)
+local p = S.GoalProgress(m); print("goal progress", p)
+SlashCmdList["HONEYLEDGER"]("etat")
+SlashCmdList["HONEYLEDGER"]("source tsm prixjuste")
+SlashCmdList["HONEYLEDGER"]("commission 5")
+SlashCmdList["HONEYLEDGER"]("aide")
+S.Invalidate(); local st2 = S.GetCurrent(); print("hv net 5% / TSM absent -> auctionator fallback", st2.hv)
+
+-- pause / reprise / terminer
+SlashCmdList["HONEYLEDGER"]("pause"); assert(ns.DB.current.running == false)
+local e1 = ns.DB.current.elapsed; for i=1,10 do _Tick(1) end; assert(ns.DB.current.elapsed == e1, "le chrono avance en pause")
+SlashCmdList["HONEYLEDGER"]("pause"); assert(ns.DB.current.running == true)
+SlashCmdList["HONEYLEDGER"]("terminer")
+assert(ns.DB.current == nil); assert(#ns.DB.history == 1)
+local h = ns.DB.history[1]
+print("histo", h.mainZone, h.elapsed, h.coin, h.best, #h.top)
+ns.UI.SetTab("history"); ns.UI.SetTab("spots")
+for i=1,5 do _Tick(1) end
+SlashCmdList["HONEYLEDGER"]("barre"); SlashCmdList["HONEYLEDGER"]("barre")
+print("OK : scénario complet passé")
+
+----------------------------------------------------------------------
+-- v0.2 : langues, commandes bilingues, reset
+----------------------------------------------------------------------
+print("=== v0.2 ===")
+local function cmd(x) SlashCmdList["HONEYLEDGER"](x) end
+local L = ns.L
+-- FR (client frFR)
+assert(L.btn_reset == "Réinit.", "locale FR non appliquée: "..tostring(L.btn_reset))
+assert(L.cat_coin == "Or ramassé")
+-- une nouvelle session pour tester le reset
+cmd("demarrer"); cmd("START")        -- fr + en, majuscules
+ev("CHAT_MSG_LOOT", "Vous recevez le butin : |cffffffff|Hitem:2770::::::::60:|h[Minerai de cuivre]|h|rx5.")
+for i=1,60 do _Tick(1) end
+assert(#ns.DB.current.events == 1 and ns.DB.current.elapsed >= 60)
+cmd("réinit")                          -- accent
+assert(#ns.DB.current.events == 0 and ns.DB.current.elapsed == 0, "reset n'a pas remis à zéro")
+assert(ns.DB.current.running == true)
+cmd("reset")                           -- en
+cmd("pause"); assert(ns.DB.current.running == false)
+cmd("reset"); assert(ns.DB.current.running == false, "reset doit garder l'état pause")
+cmd("resume"); assert(ns.DB.current.running == true)
+-- boutons UI : double clic
+ns.UI.main:Show()
+local rb = ns.UI.main.reset
+ev("CHAT_MSG_LOOT", "Vous recevez le butin : |cffffffff|Hitem:2770::::::::60:|h[Minerai de cuivre]|h|r.")
+assert(#ns.DB.current.events == 1)
+rb._script_OnClick(rb)                 -- 1er clic : arme
+assert(rb.armed == true and #ns.DB.current.events == 1, "1er clic ne doit pas reset")
+rb._script_OnClick(rb)                 -- 2e clic : exécute
+assert(rb.armed == false and #ns.DB.current.events == 0, "2e clic doit reset")
+rb._script_OnClick(rb); _Tick(4); assert(rb.armed == false, "le bouton doit se désarmer après 3 s")
+-- vider l'historique
+assert(#ns.DB.history >= 1)
+cmd("reset tout"); assert(#ns.DB.history == 0 and ns.DB.current == nil, "reset tout")
+-- source / commission / goal en 2 langues
+cmd("goal 100 Test"); assert(ns.DB.goal.copper == 1000000)
+cmd("objectif stop"); assert(ns.DB.goal == nil)
+cmd("objectif 50"); assert(ns.DB.goal and ns.DB.goal.copper == 500000)
+cmd("goal zero"); cmd("goal stop")
+cmd("cut 5"); assert(ns.DB.settings.ahCut == 0.05)
+cmd("commission 2,5"); assert(math.abs(ns.DB.settings.ahCut - 0.025) < 1e-9)
+cmd("cut 0")
+cmd("auto non"); assert(ns.DB.settings.autostart == false)
+cmd("auto on"); assert(ns.DB.settings.autostart == true)
+cmd("repos oui"); assert(ns.DB.settings.pauseResting == true); cmd("rest off")
+cmd("reçus oui"); assert(ns.DB.settings.countPushed == true); cmd("received no")
+cmd("état"); cmd("status")
+-- bascule de langue
+cmd("lang en"); assert(L.btn_reset == "Reset" and L.cat_coin == "Coin looted" and ns.UI.main.tabs.history.text._text == "History", "bascule en anglais")
+print("EN help sample:"); cmd("help")
+cmd("langue fr"); assert(L.btn_reset == "Réinit.")
+cmd("lang auto"); assert(L.btn_reset == "Réinit.")      -- client frFR
+_LOCALE = "enUS"; assert(L.btn_reset == "Reset", "client enUS -> anglais")
+_LOCALE = "deDE"; assert(L.btn_reset == "Reset", "autre langue -> anglais")
+_LOCALE = "frFR"
+cmd("aide")
+cmd("n'importe quoi")
+cmd("lang xx")
+cmd("")  -- toggle
+print("OK v0.2")
+local function cmd2(x) SlashCmdList["HONEYLEDGER"](x) end
+cmd2("version"); cmd2("ver"); cmd2("status")
+print("OK v0.3.2")
+
+----------------------------------------------------------------------
+-- v0.4 : onglet Options, thèmes, taille
+----------------------------------------------------------------------
+print("=== v0.4 ===")
+local function c3(x) SlashCmdList["HONEYLEDGER"](x) end
+ns.UI.main:Show()
+ns.UI.SetTab("options")
+local opt = ns.UI.main.opt
+assert(opt, "onglet options absent")
+-- pastilles de langue : clic sur "en"
+local lg = opt.groups.lang
+lg.buttons[3]._script_OnClick(lg.buttons[3])
+assert(ns.DB.settings.lang == "en" and ns.L.btn_reset == "Reset", "langue via options")
+lg.buttons[2]._script_OnClick(lg.buttons[2])
+assert(ns.DB.settings.lang == "fr")
+-- thème
+local th = opt.groups.theme
+for i = 1, 3 do th.buttons[i]._script_OnClick(th.buttons[i]) end
+assert(ns.DB.settings.theme == "slate")
+ns.DB.settings.theme = "light"; ns.UI.ApplyTheme(); assert(ns.DB.settings.theme == "night", "ancien thème clair -> nuit")
+c3("theme nuit"); assert(ns.DB.settings.theme == "night")
+c3("theme miel"); assert(ns.DB.settings.theme == "honey")
+c3("theme slate"); c3("theme clair"); assert(ns.DB.settings.theme == "slate"); c3("theme inconnu"); c3("theme night")
+-- taille
+local sz = opt.groups.size
+sz.buttons[3]._script_OnClick(sz.buttons[3]); assert(ns.DB.settings.scale == 1.2)
+c3("taille 0.9"); assert(ns.DB.settings.scale == 0.9)
+c3("size 5"); assert(ns.DB.settings.scale == 0.9, "taille hors limites refusée")
+c3("size 1")
+-- source / commission
+local src = opt.groups.source
+src.buttons[2]._script_OnClick(src.buttons[2]); assert(ns.DB.settings.ahSource == "tsm")
+src.buttons[1]._script_OnClick(src.buttons[1]); assert(ns.DB.settings.ahSource == "auctionator")
+local fee = opt.toggles[1]
+fee._script_OnClick(fee); assert(ns.DB.settings.ahCut == 0.05)
+fee._script_OnClick(fee); assert(ns.DB.settings.ahCut == 0)
+-- cases à cocher
+local t1 = opt.toggles[2]; local before = ns.DB.settings.autostart
+t1._script_OnClick(t1); assert(ns.DB.settings.autostart == not before)
+t1._script_OnClick(t1); assert(ns.DB.settings.autostart == before)
+local tb = opt.toggles[5]; tb._script_OnClick(tb); assert(ns.DB.ui.compactShown == false)
+tb._script_OnClick(tb); assert(ns.DB.ui.compactShown == true)
+-- champ TSM
+opt.tsm:SetText("prixjuste"); opt.tsm._script_OnEnterPressed(opt.tsm); assert(ns.DB.settings.tsmString == "prixjuste")
+-- objectif depuis les options
+opt.goalAmount:SetText("250")
+opt.goalOk._script_OnClick(opt.goalOk)
+assert(ns.DB.goal and ns.DB.goal.copper == 2500000 and ns.DB.goal.name == "")
+opt.goalOff._script_OnClick(opt.goalOff); assert(ns.DB.goal == nil)
+-- vider l'historique depuis les options (double clic)
+ns.DB.history = { { start = 1, elapsed = 100, coin = 0, pnj = 0, hv = 0, best = 0, zones = {}, top = {} } }
+local ch = opt.clearHist
+ch._script_OnClick(ch); assert(#ns.DB.history == 1); ch._script_OnClick(ch); assert(#ns.DB.history == 0)
+for i = 1, 3 do _Tick(1) end
+c3("aide"); c3("help")
+print("OK v0.4")
+
+----------------------------------------------------------------------
+-- v0.4.1 : TSM seulement si présent, objectif en or + coche verte
+----------------------------------------------------------------------
+print("=== v0.4.1 ===")
+-- sans TSM : pas de pastilles de source, message "Auctionator détecté"
+TSM_API = nil
+ns.UI.main.opt:Refresh()
+assert(ns.UI.main.opt.srcStatus._text == ns.L.opt_src_ok, "statut Auctionator")
+-- avec TSM : pastilles visibles, champ grisé tant que TSM n'est pas la source
+TSM_API = { GetCustomPriceValue = function() return 100 end }
+ns.DB.settings.ahSource = "auctionator"
+ns.UI.main.opt:Refresh()
+assert(ns.UI.main.opt.tsm._alpha == 0.35, "champ TSM grisé")
+ns.DB.settings.ahSource = "tsm"
+ns.UI.main.opt:Refresh()
+assert(ns.UI.main.opt.tsm._alpha == 1, "champ TSM actif")
+ns.DB.settings.ahSource = "auctionator"; TSM_API = nil
+-- objectif atteint -> coche + message une seule fois
+c3("objectif stop")
+ns.DB.history = {}
+c3("goal 0.0001")  -- 1 cuivre : atteint dès qu'il y a du butin
+assert(ns.DB.goal and ns.DB.goal.done == nil)
+for i = 1, 2 do _Tick(1) end
+c3("goal zero")
+assert(ns.DB.goal.done == nil)
+c3("goal 300")
+assert(ns.DB.goal.copper == 3000000 and ns.DB.goal.name == "")
+c3("goal stop")
+print("OK v0.4.1")
+
+-- objectif atteint : message unique + coche visible
+cmd("reset tout"); cmd("start")
+cmd("goal 0.0001")
+ev("CHAT_MSG_LOOT", "Vous recevez le butin : |cffffffff|Hitem:2770::::::::60:|h[Minerai de cuivre]|h|r.")
+ns.UI.main:Show(); ns.UI.SetTab("session")
+_Tick(1)
+assert(ns.DB.goal.done == true, "objectif marqué atteint")
+assert(ns.UI.main.goal.check._shown ~= false, "coche visible")
+_Tick(2)
+cmd("goal stop"); cmd("reset tout")
+print("OK goal-reached")

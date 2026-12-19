@@ -1,12 +1,15 @@
 # Honey Ledger
 
+![tests](https://github.com/abeille-forever/honey-ledger/actions/workflows/tests.yml/badge.svg)
+
 ![Honey Ledger logo](logo.png)
 
 Automatic farming tracker for **WoW Forever**: gold per hour, loot value (vendor and auction house), spot comparison, goal bar and session history. English and French.
 
 Suivi de farm automatique pour **WoW Forever** : or par heure, valeur du butin (PNJ et hôtel des ventes), comparaison de spots, objectif et historique. Anglais et français.
 
-> **Beta.** Feedback and bug reports are welcome in the Issues tab. / Les retours et bugs sont les bienvenus dans l'onglet Issues.
+> **Beta: all feedback is welcome, even brutal.** Open an issue (bug or idea) or leave a comment on CurseForge.
+> **Bêta : tous les retours sont les bienvenus, même brutaux.** Ouvre une issue (bug ou idée) ou laisse un commentaire sur CurseForge.
 
 ## Install / Installation
 
@@ -30,6 +33,10 @@ Copie le dossier `HoneyLedger` dans `_forever_/Interface/AddOns/`, puis relance 
 | `Stats.lua` | All the calculations, no display |
 | `UI.lua` | Main window and mini bar |
 | `Commands.lua` | Slash commands (English and French) |
+
+## Contributing / Contribuer
+
+See [CONTRIBUTING.md](CONTRIBUTING.md): how the code is organised, how to run the tests (`pip install lupa` then `python tests/run.py`), and how to report a bug.
 
 ## License
 
