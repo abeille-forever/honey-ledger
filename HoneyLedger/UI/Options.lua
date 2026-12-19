@@ -4,9 +4,8 @@ local UI, L, Session = ns.UI, ns.L, ns.Session
 local C, THEME_ORDER = ns.Theme.C, ns.Theme.ORDER
 local Settings, PricesChanged = UI.Settings, UI.PricesChanged
 local Wd = ns.Widgets
-local Backdrop, Tex, Text, Button = Wd.Backdrop, Wd.Tex, Wd.Text, Wd.Button
-local ConfirmButton, Chips, CheckBox, EditBox = Wd.ConfirmButton, Wd.Chips, Wd.CheckBox, Wd.EditBox
-local Row, SetBar, SavePos, RestorePos = Wd.Row, Wd.SetBar, Wd.SavePos, Wd.RestorePos
+local Text, Button, ConfirmButton = Wd.Text, Wd.Button, Wd.ConfirmButton
+local Chips, CheckBox, EditBox = Wd.Chips, Wd.CheckBox, Wd.EditBox
 
 local COL_W = 234
 
@@ -42,7 +41,10 @@ function UI.BuildOptions(content, f)
         function(k) return Settings().theme == k end)
 
     x, y = Cell(1, 3, "opt_size")
-    local sizeDefs = { { key = 0.85, label = "S", w = 36 }, { key = 1, label = "M", w = 36 }, { key = 1.2, label = "L", w = 36 }, { key = 1.4, label = "XL", w = 36 } }
+    local sizeDefs = {
+        { key = 0.85, label = "S", w = 36 }, { key = 1, label = "M", w = 36 },
+        { key = 1.2, label = "L", w = 36 }, { key = 1.4, label = "XL", w = 36 },
+    }
     p.groups.size = Chips(p, x, y, sizeDefs, function(k) UI.SetScale(k) end,
         function(k) return math.abs((Settings().scale or 1) - k) < 0.01 end)
 
@@ -72,7 +74,7 @@ function UI.BuildOptions(content, f)
     f.clearHist = p.clearHist
 
     -- Colonne de droite : prix HV (TSM n'apparaît que s'il est installé), taxe, comportement
-    local sx, sy, srcLabel = Cell(2, 1, "opt_source")
+    local sx, sy = Cell(2, 1, "opt_source")
     p.groups.source = Chips(p, sx, sy, {
         { key = "auctionator", label = "Auctionator", w = 92 }, { key = "tsm", label = "TSM", w = 50 },
     }, function(k) Settings().ahSource = k; PricesChanged() end,

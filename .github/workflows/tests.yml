@@ -3,7 +3,15 @@ on:
   push:
   pull_request:
 jobs:
+  lint:
+    name: code check (luacheck)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q lua-check
+      - run: luacheck HoneyLedger
   test:
+    name: tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

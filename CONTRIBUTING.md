@@ -44,6 +44,16 @@ Main events: `LOADED`, `TICK` (every second), `LOOT`, `SESSION`, `ITEMS`, `LOCAL
 - **Changing the saved data format** (renaming a field, changing what a value means): never break players' history. Raise `SCHEMA` in `Migrations.lua`, add a conversion step for it, and add a test with data in the old format. Instructions are at the top of the file.
 - **Keep it light**: the addon runs during farming, so avoid heavy work in `TICK` or loot handlers.
 
+## Checking the code
+
+[Luacheck](https://github.com/lunarmodules/luacheck) reads the code without running it and reports typos in names, forgotten `local`, unused variables and lines that are too long. Its settings are in `.luacheckrc`, which also lists every game function the addon is allowed to use: if you use a new one, add it there.
+
+```
+luacheck HoneyLedger
+```
+
+It must report 0 warnings. It runs on GitHub for every push and pull request, next to the tests.
+
 ## Running the tests
 
 The tests load the addon into a real Lua interpreter with a fake WoW API.

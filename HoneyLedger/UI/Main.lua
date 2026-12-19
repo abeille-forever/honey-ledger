@@ -5,8 +5,7 @@ local UI, Util, Stats, Session, Items, L = ns.UI, ns.Util, ns.Stats, ns.Session,
 local C = ns.Theme.C
 local W, H, PAD, ROW_W = ns.Widgets.W, ns.Widgets.H, ns.Widgets.PAD, ns.Widgets.ROW_W
 local Wd = ns.Widgets
-local Backdrop, Tex, Text, Button = Wd.Backdrop, Wd.Tex, Wd.Text, Wd.Button
-local ConfirmButton, Chips, CheckBox, EditBox = Wd.ConfirmButton, Wd.Chips, Wd.CheckBox, Wd.EditBox
+local Backdrop, Tex, Text, Button, ConfirmButton = Wd.Backdrop, Wd.Tex, Wd.Text, Wd.Button, Wd.ConfirmButton
 local Row, SetBar, SavePos, RestorePos = Wd.Row, Wd.SetBar, Wd.SavePos, Wd.RestorePos
 
 local METRICS = {
