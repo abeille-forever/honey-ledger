@@ -84,3 +84,5 @@ Setup (once): the repository needs a secret `CF_API_KEY` (a CurseForge API token
 ## Pull requests
 
 Small and focused is best. Describe what changes and how you tested it in game.
+
+The `main` branch is protected: every change goes through a pull request, the tests and the code check (`tests` and `code check (luacheck)`) must pass before it can be merged, and its history cannot be deleted or rewritten. Only the maintainer merges.
