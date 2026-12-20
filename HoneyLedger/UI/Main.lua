@@ -276,17 +276,22 @@ local function RefreshSpots(f, metric)
     else
         p.hint:Hide()
     end
+    -- la barre de référence est le meilleur spot classé (ou le premier s'il n'y en a aucun)
     local best = list[1] and list[1].gph or 1
     for i = 1, 9 do
         local r, a = p.rows[i], list[i]
         if a then
+            local top = (i == 1) and a.reliable
+            local icon = top and C.accent or C.muted
+            local text = a.reliable and C.text or C.muted
             r.icon:SetSize(8, 8)
-            local col = (i == 1) and C.accent or C.muted
-            r.icon:SetColorTexture(col[1], col[2], col[3], 1)
+            r.icon:SetColorTexture(icon[1], icon[2], icon[3], a.reliable and 1 or 0.5)
             r.label:SetText(a.name)
-            r.sub:SetText(Util.Duration(a.sec))
+            r.label:SetTextColor(text[1], text[2], text[3])
+            r.value:SetTextColor(text[1], text[2], text[3])
+            r.sub:SetText(Util.Duration(a.sec) .. (a.reliable and "" or ("  ·  " .. L.spots_short)))
             r.value:SetText(Util.Money(a.gph) .. "/h")
-            SetBar(r, a.gph / math.max(1, best), C.accent, i == 1 and 0.22 or 0.10)
+            SetBar(r, a.gph / math.max(1, best), a.reliable and C.accent or C.muted, top and 0.22 or (a.reliable and 0.10 or 0.05))
             r:Show()
         else
             r:Hide()

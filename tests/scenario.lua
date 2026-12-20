@@ -280,3 +280,39 @@ assert(s.metric == "best" and s.scale == 1 and s.ahCut == 0 and s.theme == "nigh
 assert(s.autostart == true and s.tsmString == "dbmarket" and bad.goal == nil and type(bad.history) == "table")
 SlashCmdList["HONEYLEDGER"]("version")
 print("OK 0.4.4")
+
+----------------------------------------------------------------------
+-- 0.4.6 : spots classés seulement après 10 minutes, zones sans valeur masquées
+----------------------------------------------------------------------
+print("=== 0.4.6 ===")
+local function Z(sec, copper) return { sec = sec, coin = 0, pnj = copper, hv = copper, best = copper } end
+local keepHist, keepCur = ns.DB.history, ns.DB.current
+ns.DB.current = nil
+ns.DB.history = { {
+    start = 1, elapsed = 6000, coin = 0, pnj = 0, hv = 0, best = 0, top = {},
+    zones = {
+        ["Strangleronce"] = Z(199, 101700),        -- 3 min, 184g/h : chanceux
+        ["Stratholme"]    = Z(3747, 322000),       -- 1 h, ~31g/h
+        ["Scholomance"]   = Z(2838, 179000),       -- 47 min, ~23g/h
+        ["Feralas"]       = Z(600, 0),             -- 10 min, rien de valeur
+        ["Alterac"]       = Z(705, 2100),          -- 12 min, très peu
+        ["Elwynn"]        = Z(60, 50000),          -- 1 min : pas affichée
+    },
+} }
+ns.Stats.Invalidate()
+local spots = ns.Stats.Spots("hv")
+local names = {}
+for i, a in ipairs(spots) do names[i] = a.name .. (a.reliable and "" or "*") end
+print("spots : " .. table.concat(names, ", "))
+assert(#spots == 4, "Feralas (0) et Elwynn (1 min) sont masquées")
+assert(spots[1].name == "Stratholme" and spots[1].reliable, "le meilleur spot classé passe en tête")
+assert(spots[2].name == "Scholomance" and spots[3].name == "Alterac")
+assert(spots[4].name == "Strangleronce" and not spots[4].reliable, "3 minutes : affichée en dernier, non classée")
+ns.UI.main:Show(); ns.UI.SetTab("spots"); _Tick(1)
+local rows = ns.UI.main.pSpots.rows
+assert(rows[1].label._text == "Stratholme")
+assert(rows[4].sub._text:find(ns.L.spots_short, 1, true), "mention 'trop court' sur la zone non classée")
+assert(not rows[1].sub._text:find(ns.L.spots_short, 1, true))
+ns.DB.history, ns.DB.current = keepHist, keepCur
+ns.Stats.Invalidate()
+print("OK 0.4.6")

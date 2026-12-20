@@ -3,6 +3,10 @@
 Versioning: MAJOR.MINOR.PATCH. 0.x versions are betas.
 PATCH = bug fix, MINOR = new feature, 1.0.0 = first stable release.
 
+## 0.4.6 (beta)
+- Spots tab: a zone is only ranked after 10 minutes of farming there. Shorter visits still show up, greyed at the end of the list and marked "too short to rank", so one lucky drop no longer puts a zone at the top.
+- Spots tab: zones where nothing of value was looted are hidden.
+
 ## 0.4.5 (beta)
 - No visible change in game: code quality checks and automatic publishing to CurseForge.
 

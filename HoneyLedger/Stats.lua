@@ -117,6 +117,13 @@ function Stats.Summarize(sess, st)
 end
 
 -- Comparaison des spots : toutes les sessions passées + la session en cours
+-- Spots : une zone apparaît après SPOT_MIN_SHOW secondes de farm, mais elle n'est classée
+-- qu'après SPOT_MIN_RANK secondes. En dessous, un seul gros loot chanceux fausserait l'or par heure.
+Stats.SPOT_MIN_SHOW = 120
+Stats.SPOT_MIN_RANK = 600
+
+-- Renvoie les zones triées : d'abord celles qui ont assez de données (reliable = true),
+-- de la plus rentable à la moins rentable, puis les autres. Les zones où rien n'a de valeur sont omises.
 function Stats.Spots(metric)
     local DB = ns.DB
     local agg = {}
@@ -134,14 +141,18 @@ function Stats.Spots(metric)
 
     local list = {}
     for name, a in pairs(agg) do
-        if a.sec >= 120 and name ~= "?" then
+        if a.sec >= Stats.SPOT_MIN_SHOW and name ~= "?" then
             a.name = name
             a.total = Stats.Pick(a, metric)
             a.gph = a.total / (a.sec / 3600)
-            list[#list + 1] = a
+            a.reliable = a.sec >= Stats.SPOT_MIN_RANK
+            if a.total > 0 then list[#list + 1] = a end
         end
     end
-    table.sort(list, function(x, y) return x.gph > y.gph end)
+    table.sort(list, function(x, y)
+        if x.reliable ~= y.reliable then return x.reliable end
+        return x.gph > y.gph
+    end)
     return list
 end
 

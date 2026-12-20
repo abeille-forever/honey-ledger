@@ -43,8 +43,9 @@ en.cat_blue, fr.cat_blue         = "Blues & above", "Bleus et plus"
 en.cat_other, fr.cat_other       = "Other", "Autres"
 
 en.top_title, fr.top_title       = "TOP LOOT", "TOP DU BUTIN"
-en.spots_hint = "Farm at least 2 minutes in a zone to see the comparison. It is automatic: time and loot are counted in the zone you are standing in."
-fr.spots_hint = "Farme au moins 2 minutes dans une zone pour voir la comparaison. Le calcul est automatique : le temps et le butin sont comptés dans la zone où tu te trouves."
+en.spots_hint = "Farm at least 2 minutes in a zone to see it here, and 10 minutes to rank it. It is automatic: time and loot are counted in the zone you are standing in."
+fr.spots_hint = "Farme au moins 2 minutes dans une zone pour la voir ici, et 10 minutes pour qu'elle soit classée. Le calcul est automatique : le temps et le butin sont comptés dans la zone où tu te trouves."
+en.spots_short, fr.spots_short = "too short to rank", "trop court pour classer"
 en.history_hint, fr.history_hint = "Finished sessions will show up here.", "Les sessions terminées apparaîtront ici."
 
 en.goal_none, fr.goal_none       = "No goal. Set one in Options or type /hl goal 300", "Pas d'objectif. Règles-en un dans Options ou tape /hl objectif 300"
