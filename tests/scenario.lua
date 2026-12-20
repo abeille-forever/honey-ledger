@@ -186,7 +186,7 @@ fee._script_OnClick(fee); assert(ns.DB.settings.ahCut == 0)
 local t1 = opt.toggles[2]; local before = ns.DB.settings.autostart
 t1._script_OnClick(t1); assert(ns.DB.settings.autostart == not before)
 t1._script_OnClick(t1); assert(ns.DB.settings.autostart == before)
-local tb = opt.toggles[5]; tb._script_OnClick(tb); assert(ns.DB.ui.compactShown == false)
+local tb = opt.toggles[7]; tb._script_OnClick(tb); assert(ns.DB.ui.compactShown == false)
 tb._script_OnClick(tb); assert(ns.DB.ui.compactShown == true)
 -- champ TSM
 opt.tsm:SetText("prixjuste"); opt.tsm._script_OnEnterPressed(opt.tsm); assert(ns.DB.settings.tsmString == "prixjuste")
@@ -316,3 +316,49 @@ assert(not rows[1].sub._text:find(ns.L.spots_short, 1, true))
 ns.DB.history, ns.DB.current = keepHist, keepCur
 ns.Stats.Invalidate()
 print("OK 0.4.6")
+
+----------------------------------------------------------------------
+-- 0.5.0 : pause en vol, une session par instance
+----------------------------------------------------------------------
+print("=== 0.5.0 ===")
+local S = ns.Session
+local function loot() ev("CHAT_MSG_LOOT", "Vous recevez le butin : |cffffffff|Hitem:2770::::::::60:|h[Minerai de cuivre]|h|r.") end
+ns.DB.settings.autostart = true
+cmd("stop"); ns.DB.history = {}
+_INST, _INSTID, _TAXI, _DEAD = false, 0, false, false
+ev("PLAYER_ENTERING_WORLD")                         -- connexion dehors : rien ne se coupe
+loot(); assert(ns.DB.current and ns.DB.current.running)
+-- en vol : le chrono s'arrête, l'état l'affiche
+for i = 1, 3 do _Tick(1) end
+local before = ns.DB.current.elapsed
+_TAXI = true
+for i = 1, 5 do _Tick(1) end
+assert(ns.DB.current.elapsed == before, "le temps de vol n'est pas compté")
+local _, label = ns.UI.StateColor(); assert(label == ns.L.state_taxi, "état 'en vol'")
+_TAXI = false; _Tick(1); assert(ns.DB.current.elapsed > before, "le chrono repart à l'atterrissage")
+ns.DB.settings.pauseTaxi = false; _TAXI = true; local b2 = ns.DB.current.elapsed; _Tick(1)
+assert(ns.DB.current.elapsed > b2, "option coupée : le vol est compté"); _TAXI = false; ns.DB.settings.pauseTaxi = true
+-- entrée dans Stratholme : la session dehors part dans l'historique
+_INST, _INSTID = true, 329; ev("PLAYER_ENTERING_WORLD")
+assert(ns.DB.current == nil and #ns.DB.history == 1, "session archivée à l'entrée de l'instance")
+loot(); assert(ns.DB.current, "nouvelle session au premier butin")
+-- mort, sortie en fantôme puis retour : la session continue
+_DEAD = true; _INST = false; ev("PLAYER_ENTERING_WORLD"); _INST = true; ev("PLAYER_ENTERING_WORLD"); _DEAD = false
+assert(ns.DB.current and #ns.DB.history == 1, "un fantôme ne coupe pas la session")
+-- sortie de l'instance : le run est archivé
+_INST = false; ev("PLAYER_ENTERING_WORLD")
+assert(ns.DB.current == nil and #ns.DB.history == 2, "run archivé à la sortie")
+-- sans démarrage auto, une session qui tournait repart tout de suite
+ns.DB.settings.autostart = false; cmd("start"); loot()
+_INST, _INSTID = true, 289; ev("PLAYER_ENTERING_WORLD")
+assert(ns.DB.current and ns.DB.current.running and #ns.DB.history == 3, "redémarrage immédiat sans démarrage auto")
+-- option coupée : rien ne se coupe
+ns.DB.settings.splitInstance = false; _INST = false; ev("PLAYER_ENTERING_WORLD")
+assert(ns.DB.current and #ns.DB.history == 3)
+ns.DB.settings.splitInstance, ns.DB.settings.autostart = true, true
+cmd("stop"); ns.DB.history = {}
+-- Options : 7 cases
+ns.UI.main:Show(); ns.UI.SetTab("options"); _Tick(1)
+local t3 = ns.UI.main.opt.toggles[3]; t3._script_OnClick(t3); assert(ns.DB.settings.pauseTaxi == false); t3._script_OnClick(t3)
+local t5 = ns.UI.main.opt.toggles[5]; t5._script_OnClick(t5); assert(ns.DB.settings.splitInstance == false); t5._script_OnClick(t5)
+print("OK 0.5.0")

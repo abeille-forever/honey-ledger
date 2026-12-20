@@ -79,6 +79,8 @@ local defaults = {
         ahCut = 0,                 -- commission HV à retirer (0.05 = 5 %)
         metric = "best",           -- "pnj", "hv" ou "best" (mixte)
         pauseResting = false,      -- pause auto en zone de repos (ville, auberge)
+        pauseTaxi = true,          -- pause auto pendant les trajets en vol (maître de vol)
+        splitInstance = true,      -- nouvelle session à chaque entrée ou sortie d'instance
         countPushed = false,       -- compter aussi les objets "reçus" (quêtes, achats)
         lang = "auto",             -- "auto" (langue du jeu), "fr" ou "en"
         theme = "night",           -- "night", "honey" ou "slate"

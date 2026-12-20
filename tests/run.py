@@ -102,6 +102,11 @@ local zone = "Un'Goro Crater"
 GetRealZoneText = function() return zone end
 function _SetZone(z) zone = z; _FireEvent("ZONE_CHANGED_NEW_AREA") end
 IsResting = function() return false end
+_TAXI, _INST, _INSTID, _DEAD = false, false, 0, false
+UnitOnTaxi = function() return _TAXI end
+IsInInstance = function() return _INST end
+GetInstanceInfo = function() return "x", "party", 1, "", 5, 0, false, _INSTID end
+UnitIsDeadOrGhost = function() return _DEAD end
 SlashCmdList = {}
 _LOCALE = "frFR"
 function GetLocale() return _LOCALE end

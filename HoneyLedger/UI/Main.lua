@@ -111,7 +111,7 @@ function UI.BuildMain()
 
     -- Contenu
     local content = CreateFrame("Frame", nil, f)
-    content:SetSize(ROW_W, 244)
+    content:SetSize(ROW_W, 264)
     content:SetPoint("TOPLEFT", PAD, -182)
     f.content = content
 
@@ -181,7 +181,7 @@ function UI.BuildMain()
     -- Pied : objectif
     local goal = CreateFrame("Frame", nil, f)
     goal:SetSize(ROW_W, 44)
-    goal:SetPoint("TOPLEFT", PAD, -432)
+    goal:SetPoint("TOPLEFT", PAD, -452)
     f.goal = goal
     goal.label = Text(goal, 11, "text", "LEFT")
     goal.label:SetPoint("TOPLEFT", 0, -2)

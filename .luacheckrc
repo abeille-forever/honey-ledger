@@ -24,7 +24,7 @@ read_globals = {
     "CreateFrame", "UIParent", "GameTooltip", "UISpecialFrames", "STANDARD_TEXT_FONT",
     -- game API
     "C_AddOns", "GetAddOnMetadata", "C_Item", "GetItemInfo", "C_Timer", "GetTime",
-    "GetLocale", "GetRealZoneText", "GetZoneText", "IsResting", "geterrorhandler", "issecretvalue",
+    "GetLocale", "GetRealZoneText", "UnitOnTaxi", "IsInInstance", "GetInstanceInfo", "UnitIsDeadOrGhost", "GetZoneText", "IsResting", "geterrorhandler", "issecretvalue",
     -- WoW extras to standard Lua
     "time", "date", "tinsert",
     -- loot and money message templates (the client translates them)

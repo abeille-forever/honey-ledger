@@ -96,9 +96,11 @@ function UI.BuildOptions(content, f)
     T(1, "opt_t_fee", function() return (Settings().ahCut or 0) > 0 end,
         function(v) Settings().ahCut = v and 0.05 or 0; PricesChanged() end)
     T(2, "opt_t_auto", function() return Settings().autostart end, function(v) Settings().autostart = v end)
-    T(3, "opt_t_rest", function() return Settings().pauseResting end, function(v) Settings().pauseResting = v end)
-    T(4, "opt_t_recv", function() return Settings().countPushed end, function(v) Settings().countPushed = v end)
-    T(5, "opt_t_bar", function() return ns.DB.ui.compactShown end, function(v) UI.SetCompact(v) end)
+    T(3, "opt_t_taxi", function() return Settings().pauseTaxi end, function(v) Settings().pauseTaxi = v end)
+    T(4, "opt_t_rest", function() return Settings().pauseResting end, function(v) Settings().pauseResting = v end)
+    T(5, "opt_t_split", function() return Settings().splitInstance end, function(v) Settings().splitInstance = v end)
+    T(6, "opt_t_recv", function() return Settings().countPushed end, function(v) Settings().countPushed = v end)
+    T(7, "opt_t_bar", function() return ns.DB.ui.compactShown end, function(v) UI.SetCompact(v) end)
 
     -- Place les cases selon que TSM est présent ou non (sans TSM, le bloc "prix TSM" disparaît)
     local laid
@@ -108,7 +110,7 @@ function UI.BuildOptions(content, f)
         local base = -((hasTSM and 2 or 1) * 46) - 6
         for i, t in ipairs(p.toggles) do
             t:ClearAllPoints()
-            t:SetPoint("TOPLEFT", p, "TOPLEFT", COL_W + 6, base - (i - 1) * 24)
+            t:SetPoint("TOPLEFT", p, "TOPLEFT", COL_W + 6, base - (i - 1) * 22)
         end
     end
 

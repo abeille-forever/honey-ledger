@@ -76,6 +76,38 @@ function Session.Record(kind, id, n, amount)
     Bus:Fire("LOOT")
 end
 
+-- Pause automatique : renvoie la raison ("taxi" ou "rest"), ou nil si le chrono doit tourner
+function Session.AutoPause()
+    local set = ns.DB.settings
+    if set.pauseTaxi and UnitOnTaxi and UnitOnTaxi("player") then return "taxi" end
+    if set.pauseResting and IsResting and IsResting() then return "rest" end
+end
+
+-- Une instance = une session : en entrant dans un donjon ou en en sortant, la session en cours
+-- part dans l'historique. Une nouvelle commence au premier butin (ou tout de suite sans démarrage auto).
+-- Les allers-retours d'un fantôme (mort, course jusqu'au corps) ne coupent rien.
+local function InstanceKey()
+    if not (IsInInstance and IsInInstance()) then return "world" end
+    local id = select(8, GetInstanceInfo())
+    return "instance:" .. tostring(id)
+end
+
+local lastKey
+function Session.OnWorldChange()
+    local DB = ns.DB
+    if not DB then return end
+    local key = InstanceKey()
+    local changed = lastKey ~= nil and key ~= lastKey
+    lastKey = key
+    if not changed or not DB.settings.splitInstance or not DB.current then return end
+    if UnitIsDeadOrGhost and UnitIsDeadOrGhost("player") then return end
+    local wasRunning = DB.current.running
+    Session.Stop()
+    ns.Util.Print(ns.L.c_split)
+    if wasRunning and not DB.settings.autostart then Session.Start() end
+end
+ns.RegisterEvent("PLAYER_ENTERING_WORLD", function() Session.OnWorldChange() end)
+
 -- Chrono : une fois par seconde, le temps est ajouté à la session et à la zone courante
 local driver = CreateFrame("Frame")
 local acc, last = 0, nil
@@ -88,7 +120,7 @@ driver:SetScript("OnUpdate", function(_, dt)
     local DB = ns.DB
     if not DB then return end
     local s = DB.current
-    if s and s.running and not (DB.settings.pauseResting and IsResting and IsResting()) then
+    if s and s.running and not Session.AutoPause() then
         if delta > 5 then delta = 1 end -- gros saut (écran de chargement) : on ne gonfle pas le temps
         s.elapsed = s.elapsed + delta
         s.zoneSec[ns.zone] = (s.zoneSec[ns.zone] or 0) + delta

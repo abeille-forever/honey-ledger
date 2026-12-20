@@ -3,6 +3,12 @@
 Versioning: MAJOR.MINOR.PATCH. 0.x versions are betas.
 PATCH = bug fix, MINOR = new feature, 1.0.0 = first stable release.
 
+## 0.5.0 (beta)
+- The timer pauses automatically during flights (flight master), then resumes when you land. The status shows "Paused: flying". Option: "Pause during flights" (on by default).
+- One session per instance: entering or leaving a dungeon or raid saves the current session in History and starts a new one at your next loot, so each run gets its own gold per hour. Dying and running back as a ghost does not split the run. Option: "New session for each instance" (on by default).
+- The status also shows "Paused: resting" when the rested-area pause is active.
+- The window is slightly taller to fit the new options.
+
 ## 0.4.6 (beta)
 - Spots tab: a zone is only ranked after 10 minutes of farming there. Shorter visits still show up, greyed at the end of the list and marked "too short to rank", so one lucky drop no longer puts a zone at the top.
 - Spots tab: zones where nothing of value was looted are hidden.
