@@ -3,7 +3,7 @@
 Versioning: MAJOR.MINOR.PATCH. 0.x versions are betas.
 PATCH = bug fix, MINOR = new feature, 1.0.0 = first stable release.
 
-## Unreleased
+## 0.5.1 (beta)
 - Fix: items and gold taken from the mailbox no longer count in your farming session. The same goes for the trade window, merchants, the bank, the guild bank and the auction house: while one of them is open, nothing you receive is counted.
 
 ## 0.5.0 (beta)
