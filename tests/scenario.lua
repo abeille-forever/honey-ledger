@@ -362,3 +362,22 @@ ns.UI.main:Show(); ns.UI.SetTab("options"); _Tick(1)
 local t3 = ns.UI.main.opt.toggles[3]; t3._script_OnClick(t3); assert(ns.DB.settings.pauseTaxi == false); t3._script_OnClick(t3)
 local t5 = ns.UI.main.opt.toggles[5]; t5._script_OnClick(t5); assert(ns.DB.settings.splitInstance == false); t5._script_OnClick(t5)
 print("OK 0.5.0")
+-- Courrier, échange, marchand... : ce qu'on y reçoit n'est pas du farm
+cmd("start"); loot()
+local n0 = #ns.DB.current.events
+ev("MAIL_SHOW")
+assert(ns.Loot.Blocked(), "boîte aux lettres ouverte : butin bloqué")
+loot(); ev("CHAT_MSG_MONEY", "Vous recevez le butin : 5 Or")
+ns.DB.settings.countPushed = true
+ev("CHAT_MSG_LOOT", "Vous recevez l'objet : |cffffffff|Hitem:4306::::::::60:|h[Étoffe de soie]|h|rx20.")
+ns.DB.settings.countPushed = false
+assert(#ns.DB.current.events == n0, "rien du courrier n'entre dans la session")
+ev("MAIL_CLOSED"); assert(not ns.Loot.Blocked())
+loot(); assert(#ns.DB.current.events == n0 + 1, "le butin compte de nouveau après la fermeture")
+ev("TRADE_SHOW"); ev("MERCHANT_SHOW"); ev("TRADE_CLOSED")
+loot(); assert(#ns.DB.current.events == n0 + 1, "marchand encore ouvert : toujours bloqué")
+ev("MERCHANT_CLOSED"); loot(); assert(#ns.DB.current.events == n0 + 2)
+-- une fermeture perdue ne bloque pas pour toujours : le chargement remet à zéro
+ev("AUCTION_HOUSE_SHOW"); ev("PLAYER_ENTERING_WORLD"); assert(not ns.Loot.Blocked())
+cmd("stop"); ns.DB.history = {}
+print("OK 0.5.2 courrier")

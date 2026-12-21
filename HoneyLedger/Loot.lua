@@ -58,8 +58,35 @@ local function Record(link, n)
     if id then ns.Session.Record("i", id, tonumber(n) or 1) end
 end
 
+-- Fenêtres où ce qu'on reçoit ne vient pas du farm : courrier, échange, marchand,
+-- banque, banque de guilde, hôtel des ventes. Tant que l'une d'elles est ouverte,
+-- le butin et l'argent ne sont pas comptés.
+local openWindows = {}
+local WINDOWS = {
+    mail     = { "MAIL_SHOW", "MAIL_CLOSED" },
+    trade    = { "TRADE_SHOW", "TRADE_CLOSED" },
+    merchant = { "MERCHANT_SHOW", "MERCHANT_CLOSED" },
+    bank     = { "BANKFRAME_OPENED", "BANKFRAME_CLOSED" },
+    guild    = { "GUILDBANKFRAME_OPENED", "GUILDBANKFRAME_CLOSED" },
+    auction  = { "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED" },
+}
+for name, evs in pairs(WINDOWS) do
+    ns.RegisterEvent(evs[1], function() openWindows[name] = true end, true)
+    ns.RegisterEvent(evs[2], function() openWindows[name] = nil end, true)
+end
+-- un écran de chargement ferme toutes ces fenêtres, même si l'évènement de fermeture s'est perdu
+ns.RegisterEvent("PLAYER_ENTERING_WORLD", function()
+    for k in pairs(openWindows) do openWindows[k] = nil end
+end)
+
+local Loot = {}
+ns.Loot = Loot
+function Loot.Blocked()
+    return next(openWindows) ~= nil
+end
+
 ns.RegisterEvent("CHAT_MSG_LOOT", function(_, msg)
-    if not ns.DB or not IsSafe(msg) then return end
+    if not ns.DB or not IsSafe(msg) or Loot.Blocked() then return end
     local link, n = Match(lootMulti, msg)
     if not link then link = Match(lootSingle, msg) end
     if not link and ns.DB.settings.countPushed then
@@ -70,7 +97,7 @@ ns.RegisterEvent("CHAT_MSG_LOOT", function(_, msg)
 end)
 
 ns.RegisterEvent("CHAT_MSG_MONEY", function(_, msg)
-    if not ns.DB or not IsSafe(msg) then return end
+    if not ns.DB or not IsSafe(msg) or Loot.Blocked() then return end
     local text = Match(moneyPats, msg)
     if not text then return end
     local amount = ParseCoins(text)
