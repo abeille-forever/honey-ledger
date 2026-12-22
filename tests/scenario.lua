@@ -186,7 +186,7 @@ fee._script_OnClick(fee); assert(ns.DB.settings.ahCut == 0)
 local t1 = opt.toggles[2]; local before = ns.DB.settings.autostart
 t1._script_OnClick(t1); assert(ns.DB.settings.autostart == not before)
 t1._script_OnClick(t1); assert(ns.DB.settings.autostart == before)
-local tb = opt.toggles[7]; tb._script_OnClick(tb); assert(ns.DB.ui.compactShown == false)
+local tb = opt.toggles[8]; tb._script_OnClick(tb); assert(ns.DB.ui.compactShown == false)
 tb._script_OnClick(tb); assert(ns.DB.ui.compactShown == true)
 -- champ TSM
 opt.tsm:SetText("prixjuste"); opt.tsm._script_OnEnterPressed(opt.tsm); assert(ns.DB.settings.tsmString == "prixjuste")
@@ -360,7 +360,7 @@ cmd("stop"); ns.DB.history = {}
 -- Options : 7 cases
 ns.UI.main:Show(); ns.UI.SetTab("options"); _Tick(1)
 local t3 = ns.UI.main.opt.toggles[3]; t3._script_OnClick(t3); assert(ns.DB.settings.pauseTaxi == false); t3._script_OnClick(t3)
-local t5 = ns.UI.main.opt.toggles[5]; t5._script_OnClick(t5); assert(ns.DB.settings.splitInstance == false); t5._script_OnClick(t5)
+local t5 = ns.UI.main.opt.toggles[6]; t5._script_OnClick(t5); assert(ns.DB.settings.splitInstance == false); t5._script_OnClick(t5)
 print("OK 0.5.0")
 -- Courrier, échange, marchand... : ce qu'on y reçoit n'est pas du farm
 local function win(name, shown) _G[name] = { IsShown = function() return shown end } end
@@ -382,3 +382,26 @@ win("MerchantFrame", true); loot(); assert(#ns.DB.current.events == n0 + 2, "mar
 win("MerchantFrame", false); loot(); assert(#ns.DB.current.events == n0 + 3)
 cmd("stop"); ns.DB.history = {}
 print("OK 0.5.2 courrier")
+-- 0.5.3 : pause AFK
+_SPEED = 7; cmd("start"); loot()
+for i = 1, 30 do _Tick(1) end
+local t0 = ns.DB.current.elapsed
+_SPEED = 0; for i = 1, 300 do _Tick(1) end    -- 5 minutes immobile
+assert(ns.DB.current.elapsed >= t0 + 299, "l'inactivité compte tant que le jeu ne dit pas AFK")
+_AFK = true; _Tick(1)
+assert(math.abs(ns.DB.current.elapsed - t0) <= 2, "passage AFK : les 5 minutes d'inactivité sont retirées")
+local _, lbl = ns.UI.StateColor(); assert(lbl == ns.L.state_afk, "état 'AFK'")
+local tA = ns.DB.current.elapsed; for i = 1, 60 do _Tick(1) end
+assert(ns.DB.current.elapsed == tA, "le chrono ne tourne pas pendant l'AFK")
+_AFK = false; _SPEED = 7; _Tick(1); assert(ns.DB.current.elapsed > tA, "le chrono repart au retour")
+-- immobile mais en combat : ce n'est pas de l'inactivité
+_SPEED, _COMBAT = 0, true; for i = 1, 120 do _Tick(1) end; local tC = ns.DB.current.elapsed
+_COMBAT = false; _AFK = true; _Tick(1); assert(tC - ns.DB.current.elapsed <= 2, "le temps de combat n'est pas retiré")
+_AFK = false
+-- option coupée
+ns.DB.settings.pauseAFK = false; _AFK = true; local tO = ns.DB.current.elapsed; _Tick(1)
+assert(ns.DB.current.elapsed > tO, "option coupée : l'AFK est compté"); _AFK = false; ns.DB.settings.pauseAFK = true
+ns.UI.main:Show(); ns.UI.SetTab("options"); _Tick(1)
+local t4 = ns.UI.main.opt.toggles[4]; t4._script_OnClick(t4); assert(ns.DB.settings.pauseAFK == false); t4._script_OnClick(t4)
+_SPEED = 0; cmd("stop"); ns.DB.history = {}
+print("OK 0.5.3 AFK")

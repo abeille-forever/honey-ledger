@@ -70,7 +70,7 @@ function Migrations.Sanitize(db, defaults)
     local cut = tonumber(s.ahCut)
     s.ahCut = (cut and cut >= 0 and cut < 1) and cut or d.ahCut
     if type(s.tsmString) ~= "string" or s.tsmString == "" then s.tsmString = d.tsmString end
-    for _, key in ipairs({ "autostart", "pauseResting", "pauseTaxi", "splitInstance", "countPushed" }) do
+    for _, key in ipairs({ "autostart", "pauseResting", "pauseTaxi", "pauseAFK", "splitInstance", "countPushed" }) do
         if type(s[key]) ~= "boolean" then s[key] = d[key] end
     end
     if type(db.goal) == "table" and not (tonumber(db.goal.copper) and db.goal.copper > 0) then db.goal = nil end

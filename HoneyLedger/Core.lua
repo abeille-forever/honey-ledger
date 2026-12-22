@@ -80,6 +80,7 @@ local defaults = {
         metric = "best",           -- "pnj", "hv" ou "best" (mixte)
         pauseResting = false,      -- pause auto en zone de repos (ville, auberge)
         pauseTaxi = true,          -- pause auto pendant les trajets en vol (maître de vol)
+        pauseAFK = true,           -- pause auto quand le joueur est AFK (inactivité qui précède retirée)
         splitInstance = true,      -- nouvelle session à chaque entrée ou sortie d'instance
         countPushed = false,       -- compter aussi les objets "reçus" (quêtes, achats)
         lang = "auto",             -- "auto" (langue du jeu), "fr" ou "en"

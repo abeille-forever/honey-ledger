@@ -66,6 +66,7 @@ function UI.StateColor()
     if not s then return C.muted, L.state_none end
     if s.running then
         local why = ns.Session.AutoPause()
+        if why == "afk" then return C.warn, L.state_afk end
         if why == "taxi" then return C.warn, L.state_taxi end
         if why == "rest" then return C.warn, L.state_rest end
         return C.good, L.state_run

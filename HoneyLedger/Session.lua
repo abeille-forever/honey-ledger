@@ -70,15 +70,17 @@ function Session.Record(kind, id, n, amount)
         if not DB.settings.autostart then return end
         Session.Start()
     end
+    Session.idle = 0
     local evs = DB.current.events
     evs[#evs + 1] = { k = kind, id = id, n = n, a = amount, z = ns.zone }
     Stats.Invalidate()
     Bus:Fire("LOOT")
 end
 
--- Pause automatique : renvoie la raison ("taxi" ou "rest"), ou nil si le chrono doit tourner
+-- Pause automatique : renvoie la raison ("afk", "taxi" ou "rest"), ou nil si le chrono doit tourner
 function Session.AutoPause()
     local set = ns.DB.settings
+    if set.pauseAFK and UnitIsAFK and UnitIsAFK("player") then return "afk" end
     if set.pauseTaxi and UnitOnTaxi and UnitOnTaxi("player") then return "taxi" end
     if set.pauseResting and IsResting and IsResting() then return "rest" end
 end
@@ -109,6 +111,31 @@ end
 ns.RegisterEvent("PLAYER_ENTERING_WORLD", function() Session.OnWorldChange() end)
 
 -- Chrono : une fois par seconde, le temps est ajouté à la session et à la zone courante
+-- Temps sans rien faire : le jeu ne passe un joueur AFK qu'après 5 minutes d'inactivité.
+-- On compte ces secondes "immobiles" pour les retirer quand le statut AFK arrive.
+Session.idle = 0
+local IDLE_MAX = 330   -- au plus 5 min 30 retirées d'un coup
+local wasAFK = false
+
+local function IsActive()
+    if GetUnitSpeed and (GetUnitSpeed("player") or 0) > 0 then return true end
+    if UnitAffectingCombat and UnitAffectingCombat("player") then return true end
+    if UnitCastingInfo and UnitCastingInfo("player") then return true end
+    if UnitChannelInfo and UnitChannelInfo("player") then return true end
+    return false
+end
+
+-- Au passage en AFK, retire de la session les minutes d'inactivité qui l'ont précédé
+local function OnAFK(s)
+    local cut = math.min(Session.idle, IDLE_MAX, s.elapsed)
+    if cut > 0 then
+        s.elapsed = s.elapsed - cut
+        local z = s.zoneSec[ns.zone]
+        if z then s.zoneSec[ns.zone] = math.max(0, z - cut) end
+    end
+    Session.idle = 0
+end
+
 local driver = CreateFrame("Frame")
 local acc, last = 0, nil
 driver:SetScript("OnUpdate", function(_, dt)
@@ -120,10 +147,17 @@ driver:SetScript("OnUpdate", function(_, dt)
     local DB = ns.DB
     if not DB then return end
     local s = DB.current
-    if s and s.running and not Session.AutoPause() then
+    local why = s and Session.AutoPause()
+    local afk = why == "afk"
+    if s and afk and not wasAFK and s.running then OnAFK(s) end
+    wasAFK = afk
+    if s and s.running and not why then
         if delta > 5 then delta = 1 end -- gros saut (écran de chargement) : on ne gonfle pas le temps
         s.elapsed = s.elapsed + delta
         s.zoneSec[ns.zone] = (s.zoneSec[ns.zone] or 0) + delta
+        if IsActive() then Session.idle = 0 else Session.idle = Session.idle + delta end
+    else
+        Session.idle = 0
     end
     Bus:Fire("TICK")
 end)
