@@ -363,21 +363,22 @@ local t3 = ns.UI.main.opt.toggles[3]; t3._script_OnClick(t3); assert(ns.DB.setti
 local t5 = ns.UI.main.opt.toggles[5]; t5._script_OnClick(t5); assert(ns.DB.settings.splitInstance == false); t5._script_OnClick(t5)
 print("OK 0.5.0")
 -- Courrier, échange, marchand... : ce qu'on y reçoit n'est pas du farm
+local function win(name, shown) _G[name] = { IsShown = function() return shown end } end
 cmd("start"); loot()
 local n0 = #ns.DB.current.events
-ev("MAIL_SHOW")
-assert(ns.Loot.Blocked(), "boîte aux lettres ouverte : butin bloqué")
+-- fenêtres jamais ouvertes (absentes ou cachées) : le butin compte
+win("MerchantFrame", false); _G.GuildBankFrame = nil
+loot(); assert(#ns.DB.current.events == n0 + 1, "aucune fenêtre ouverte : le butin compte")
+win("MailFrame", true)
+assert(ns.Loot.Blocked() == "MailFrame", "boîte aux lettres ouverte : butin bloqué")
 loot(); ev("CHAT_MSG_MONEY", "Vous recevez le butin : 5 Or")
 ns.DB.settings.countPushed = true
 ev("CHAT_MSG_LOOT", "Vous recevez l'objet : |cffffffff|Hitem:4306::::::::60:|h[Étoffe de soie]|h|rx20.")
 ns.DB.settings.countPushed = false
-assert(#ns.DB.current.events == n0, "rien du courrier n'entre dans la session")
-ev("MAIL_CLOSED"); assert(not ns.Loot.Blocked())
-loot(); assert(#ns.DB.current.events == n0 + 1, "le butin compte de nouveau après la fermeture")
-ev("TRADE_SHOW"); ev("MERCHANT_SHOW"); ev("TRADE_CLOSED")
-loot(); assert(#ns.DB.current.events == n0 + 1, "marchand encore ouvert : toujours bloqué")
-ev("MERCHANT_CLOSED"); loot(); assert(#ns.DB.current.events == n0 + 2)
--- une fermeture perdue ne bloque pas pour toujours : le chargement remet à zéro
-ev("AUCTION_HOUSE_SHOW"); ev("PLAYER_ENTERING_WORLD"); assert(not ns.Loot.Blocked())
+assert(#ns.DB.current.events == n0 + 1, "rien du courrier n'entre dans la session")
+win("MailFrame", false); assert(not ns.Loot.Blocked())
+loot(); assert(#ns.DB.current.events == n0 + 2, "le butin compte de nouveau après la fermeture")
+win("MerchantFrame", true); loot(); assert(#ns.DB.current.events == n0 + 2, "marchand ouvert : bloqué")
+win("MerchantFrame", false); loot(); assert(#ns.DB.current.events == n0 + 3)
 cmd("stop"); ns.DB.history = {}
 print("OK 0.5.2 courrier")

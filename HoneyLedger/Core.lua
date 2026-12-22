@@ -111,12 +111,10 @@ local frame = CreateFrame("Frame")
 ns.frame = frame
 local evtHandlers = {}
 
--- optional = true : l'évènement peut ne pas exister dans ce client ; on l'ignore sans erreur
-function ns.RegisterEvent(evt, fn, optional)
-    if optional and not pcall(frame.RegisterEvent, frame, evt) then return end
+function ns.RegisterEvent(evt, fn)
     evtHandlers[evt] = evtHandlers[evt] or {}
     table.insert(evtHandlers[evt], fn)
-    if not optional then frame:RegisterEvent(evt) end
+    frame:RegisterEvent(evt)
 end
 
 frame:SetScript("OnEvent", function(_, evt, ...)

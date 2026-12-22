@@ -59,30 +59,19 @@ local function Record(link, n)
 end
 
 -- Fenêtres où ce qu'on reçoit ne vient pas du farm : courrier, échange, marchand,
--- banque, banque de guilde, hôtel des ventes. Tant que l'une d'elles est ouverte,
--- le butin et l'argent ne sont pas comptés.
-local openWindows = {}
-local WINDOWS = {
-    mail     = { "MAIL_SHOW", "MAIL_CLOSED" },
-    trade    = { "TRADE_SHOW", "TRADE_CLOSED" },
-    merchant = { "MERCHANT_SHOW", "MERCHANT_CLOSED" },
-    bank     = { "BANKFRAME_OPENED", "BANKFRAME_CLOSED" },
-    guild    = { "GUILDBANKFRAME_OPENED", "GUILDBANKFRAME_CLOSED" },
-    auction  = { "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED" },
-}
-for name, evs in pairs(WINDOWS) do
-    ns.RegisterEvent(evs[1], function() openWindows[name] = true end, true)
-    ns.RegisterEvent(evs[2], function() openWindows[name] = nil end, true)
-end
--- un écran de chargement ferme toutes ces fenêtres, même si l'évènement de fermeture s'est perdu
-ns.RegisterEvent("PLAYER_ENTERING_WORLD", function()
-    for k in pairs(openWindows) do openWindows[k] = nil end
-end)
+-- banque, banque de guilde, hôtel des ventes. On regarde si la fenêtre est vraiment
+-- affichée au moment du butin, plutôt que de suivre des évènements d'ouverture et de
+-- fermeture : un évènement de fermeture perdu ne peut donc plus tout bloquer.
+local WINDOW_FRAMES = { "MailFrame", "TradeFrame", "MerchantFrame", "BankFrame", "GuildBankFrame", "AuctionHouseFrame" }
 
 local Loot = {}
 ns.Loot = Loot
 function Loot.Blocked()
-    return next(openWindows) ~= nil
+    for i = 1, #WINDOW_FRAMES do
+        local f = rawget(_G, WINDOW_FRAMES[i])
+        if type(f) == "table" and f.IsShown and f:IsShown() == true then return WINDOW_FRAMES[i] end
+    end
+    return nil
 end
 
 ns.RegisterEvent("CHAT_MSG_LOOT", function(_, msg)

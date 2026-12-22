@@ -3,6 +3,9 @@
 Versioning: MAJOR.MINOR.PATCH. 0.x versions are betas.
 PATCH = bug fix, MINOR = new feature, 1.0.0 = first stable release.
 
+## 0.5.2 (beta)
+- Fix: in 0.5.1, loot and gold could stop being counted entirely. The addon now checks whether the mailbox, trade, merchant, bank, guild bank or auction house window is actually on screen when you loot, instead of tracking open and close events.
+
 ## 0.5.1 (beta)
 - Fix: items and gold taken from the mailbox no longer count in your farming session. The same goes for the trade window, merchants, the bank, the guild bank and the auction house: while one of them is open, nothing you receive is counted.
 
