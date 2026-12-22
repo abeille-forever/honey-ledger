@@ -3,7 +3,7 @@
 Versioning: MAJOR.MINOR.PATCH. 0.x versions are betas.
 PATCH = bug fix, MINOR = new feature, 1.0.0 = first stable release.
 
-## Unreleased
+## 0.5.4 (beta)
 - Fix: in dungeons and raids, 0.5.3 could flood the error window ("secret number value" / "secret boolean value") and stop the timer. The game hides some player information from addons there; Honey Ledger now treats it as unknown instead of reading it. While that information is hidden, the AFK pause cannot trigger and idle time is never removed.
 
 ## 0.5.3 (beta)
