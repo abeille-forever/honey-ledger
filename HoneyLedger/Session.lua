@@ -77,20 +77,32 @@ function Session.Record(kind, id, n, amount)
     Bus:Fire("LOOT")
 end
 
+-- Lit une fonction du jeu sans risque. En instance, le client moderne peut rendre des
+-- valeurs "secrètes" que les addons n'ont pas le droit de tester ni de comparer :
+-- dans ce cas (ou si la fonction n'existe pas), on renvoie nil = "on ne sait pas".
+local function Safe(fn, ...)
+    if not fn then return nil end
+    local v = fn(...)
+    if issecretvalue and issecretvalue(v) then return nil end
+    return v
+end
+Session.Safe = Safe
+
 -- Pause automatique : renvoie la raison ("afk", "taxi" ou "rest"), ou nil si le chrono doit tourner
 function Session.AutoPause()
     local set = ns.DB.settings
-    if set.pauseAFK and UnitIsAFK and UnitIsAFK("player") then return "afk" end
-    if set.pauseTaxi and UnitOnTaxi and UnitOnTaxi("player") then return "taxi" end
-    if set.pauseResting and IsResting and IsResting() then return "rest" end
+    if set.pauseAFK and Safe(UnitIsAFK, "player") == true then return "afk" end
+    if set.pauseTaxi and Safe(UnitOnTaxi, "player") == true then return "taxi" end
+    if set.pauseResting and Safe(IsResting) == true then return "rest" end
 end
 
 -- Une instance = une session : en entrant dans un donjon ou en en sortant, la session en cours
 -- part dans l'historique. Une nouvelle commence au premier butin (ou tout de suite sans démarrage auto).
 -- Les allers-retours d'un fantôme (mort, course jusqu'au corps) ne coupent rien.
 local function InstanceKey()
-    if not (IsInInstance and IsInInstance()) then return "world" end
+    if Safe(IsInInstance) ~= true then return "world" end
     local id = select(8, GetInstanceInfo())
+    if issecretvalue and issecretvalue(id) then id = "?" end
     return "instance:" .. tostring(id)
 end
 
@@ -102,7 +114,7 @@ function Session.OnWorldChange()
     local changed = lastKey ~= nil and key ~= lastKey
     lastKey = key
     if not changed or not DB.settings.splitInstance or not DB.current then return end
-    if UnitIsDeadOrGhost and UnitIsDeadOrGhost("player") then return end
+    if Safe(UnitIsDeadOrGhost, "player") == true then return end
     local wasRunning = DB.current.running
     Session.Stop()
     ns.Util.Print(ns.L.c_split)
@@ -117,11 +129,13 @@ Session.idle = 0
 local IDLE_MAX = 330   -- au plus 5 min 30 retirées d'un coup
 local wasAFK = false
 
+-- Valeur illisible (secrète) = on considère le joueur actif : on ne retire jamais du temps à tort
 local function IsActive()
-    if GetUnitSpeed and (GetUnitSpeed("player") or 0) > 0 then return true end
-    if UnitAffectingCombat and UnitAffectingCombat("player") then return true end
-    if UnitCastingInfo and UnitCastingInfo("player") then return true end
-    if UnitChannelInfo and UnitChannelInfo("player") then return true end
+    local speed = Safe(GetUnitSpeed, "player")
+    if type(speed) ~= "number" or speed > 0 then return true end
+    local combat = Safe(UnitAffectingCombat, "player")
+    if combat == nil or combat == true then return true end
+    if Safe(UnitCastingInfo, "player") ~= nil or Safe(UnitChannelInfo, "player") ~= nil then return true end
     return false
 end
 

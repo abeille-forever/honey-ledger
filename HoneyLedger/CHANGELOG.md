@@ -3,6 +3,9 @@
 Versioning: MAJOR.MINOR.PATCH. 0.x versions are betas.
 PATCH = bug fix, MINOR = new feature, 1.0.0 = first stable release.
 
+## Unreleased
+- Fix: in dungeons and raids, 0.5.3 could flood the error window ("secret number value" / "secret boolean value") and stop the timer. The game hides some player information from addons there; Honey Ledger now treats it as unknown instead of reading it. While that information is hidden, the AFK pause cannot trigger and idle time is never removed.
+
 ## 0.5.3 (beta)
 - The timer pauses automatically when you go AFK, then resumes when you come back. The status shows "Paused: AFK". The game only marks you AFK after about 5 minutes without doing anything, so the addon also removes those idle minutes from the session (time spent moving, fighting or casting is never removed). Option: "Pause when AFK" (on by default).
 

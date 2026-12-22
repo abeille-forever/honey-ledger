@@ -405,3 +405,21 @@ ns.UI.main:Show(); ns.UI.SetTab("options"); _Tick(1)
 local t4 = ns.UI.main.opt.toggles[4]; t4._script_OnClick(t4); assert(ns.DB.settings.pauseAFK == false); t4._script_OnClick(t4)
 _SPEED = 0; cmd("stop"); ns.DB.history = {}
 print("OK 0.5.3 AFK")
+-- 0.5.4 : valeurs "secrètes" en instance (le jeu interdit de les tester ou comparer)
+local SECRET = setmetatable({}, {})
+rawset(_G, "issecretvalue", function(v) return v == SECRET end)
+local realAFK, realSpeed, realCombat, realInst = UnitIsAFK, GetUnitSpeed, UnitAffectingCombat, IsInInstance
+UnitIsAFK = function() return SECRET end
+GetUnitSpeed = function() return SECRET end
+UnitAffectingCombat = function() return SECRET end
+cmd("start"); loot()
+local tS = ns.DB.current.elapsed
+for i = 1, 400 do _Tick(1) end                 -- aucune erreur, même 400 fois
+assert(ns.DB.current.elapsed >= tS + 399, "valeurs secrètes : le chrono continue de tourner")
+assert(ns.Session.idle == 0, "valeurs secrètes : on ne compte pas d'inactivité")
+assert(ns.Session.AutoPause() == nil, "valeur AFK secrète : pas de pause")
+IsInInstance = function() return SECRET end; ev("PLAYER_ENTERING_WORLD")
+UnitIsAFK, GetUnitSpeed, UnitAffectingCombat, IsInInstance = realAFK, realSpeed, realCombat, realInst
+rawset(_G, "issecretvalue", nil)
+cmd("stop"); ns.DB.history = {}
+print("OK 0.5.4 valeurs secrètes")
