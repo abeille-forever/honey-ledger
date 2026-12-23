@@ -88,8 +88,8 @@ def arcade():
                                                              (.63, square(hz("G6"), .6, decay=4)), (.63, square(hz("C6"), .6, .3, decay=4))])
 
 
-# VOICEVOX characters that can be used here with a credit line: name -> style id in 0.vvm
-VOICES = {"metan": 0, "zundamon": 3, "tsumugi": 8}
+# VOICEVOX characters allowed here with a credit line (Kasukabe Tsumugi forbids redistributing files): name -> style id in 0.vvm
+VOICES = {"metan": 0, "zundamon": 3}
 VOICE = "metan"
 
 
