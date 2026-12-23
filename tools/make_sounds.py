@@ -1,13 +1,14 @@
 """Generate the loot sounds in HoneyLedger/Media/Sounds (all original, nothing sampled).
 
-Run:  pip install numpy scipy pyopenjtalk  &&  python tools/make_sounds.py   (needs ffmpeg)
+Run:  pip install numpy scipy  &&  python tools/make_sounds.py kawaii arcade   (needs ffmpeg)
 
 kawaii  bells and sparkles
 arcade  8-bit square waves
-anime   Japanese voice made with Open JTalk and the "Mei" voice
-        (c) Nagoya Institute of Technology, CC BY 3.0, see Media/CREDITS.md
+anime   Japanese character voice made with VOICEVOX, credit required, see Media/CREDITS.md
+        needs voicevox_core 0.16, voicevox_onnxruntime, the Open JTalk dictionary and
+        0.vvm (all on github.com/VOICEVOX) in the folder named by VOICEVOX_HOME
 """
-import os, subprocess, tempfile
+import glob, io, os, subprocess, sys, tempfile
 import numpy as np
 from scipy.io import wavfile
 from scipy.signal import resample_poly
@@ -87,23 +88,45 @@ def arcade():
                                                              (.63, square(hz("G6"), .6, decay=4)), (.63, square(hz("C6"), .6, .3, decay=4))])
 
 
+# VOICEVOX characters that can be used here with a credit line: name -> style id in 0.vvm
+VOICES = {"metan": 0, "zundamon": 3, "tsumugi": 8}
+VOICE = "metan"
+
+
 def anime():
-    import pyopenjtalk
+    from voicevox_core.blocking import Onnxruntime, OpenJtalk, Synthesizer, VoiceModelFile
+    home = os.environ["VOICEVOX_HOME"]              # folder with the runtime, the dictionary and 0.vvm
+    runtime = glob.glob(os.path.join(home, "**", "libvoicevox_onnxruntime.so*"), recursive=True)[0]
+    dic = os.path.dirname(glob.glob(os.path.join(home, "**", "sys.dic"), recursive=True)[0])
+    synth = Synthesizer(Onnxruntime.load_once(filename=runtime), OpenJtalk(dic))
+    with VoiceModelFile.open(os.path.join(home, "0.vvm")) as model:
+        synth.load_voice_model(model)
+    style = VOICES[os.environ.get("VOICE", VOICE)]
 
-    def say(text, speed=1.0, tone=3):
-        x, sr = pyopenjtalk.tts(text, speed=speed, half_tone=tone)
-        x = resample_poly(x, SR // 300, sr // 300)
+    def say(text, speed=0.95, life=1.45):
+        q = synth.create_audio_query(text, style)
+        q.speed_scale, q.intonation_scale, q.pitch_scale = speed, life, 0.02     # livelier than plain reading
+        sr, x = wavfile.read(io.BytesIO(synth.synthesis(q, style)))
+        x = resample_poly(x.astype(float), SR // 300, sr // 300)
         on = np.flatnonzero(abs(x) > 0.02 * abs(x).max())
-        return 1.6 * x[on[0]:on[-1]] / abs(x).max()
+        return 1.8 * x[on[0]:on[-1]] / abs(x).max()
 
-    yield "rare", mix([(0, bell(hz("A6"), .5, .35)), (.06, say("すごい！"))])                # sugoi: awesome!
-    yield "epic", mix([(0, mix(bells("E6 A6 C#7", .06, vol=.35))), (.12, say("やったー！"))])   # yatta: I did it!
-    yield "legendary", mix([(0, mix(bells("C6 E6 G6 C7", .07, vol=.35))), (.2, say("うそ！")),
-                            (.95, say("信じられない！", 1.1)), (1.0, .8 * sparkle(4, 24, 1.2))])  # uso, shinjirarenai: no way, unbelievable!
-    yield "goal", mix([(0, mix(bells("G6 C7", .1, vol=.35))), (.15, say("おめでとう！")), (.7, .8 * sparkle(5, 14, .6))])  # omedetou: congratulations!
+    def after(start, x):
+        return start + len(x) / SR
+
+    yield "rare", mix([(0, bell(hz("A6"), .5, .25)), (.05, say("すごーい！"))])                  # sugoi: awesome!
+    yield "epic", mix([(0, mix(bells("E6 A6 C#7", .06, vol=.25))), (.1, say("やったー！"))])      # yatta: I did it!
+    uso = say("うっそー！")
+    yield "legendary", mix([(0, mix(bells("C6 E6 G6 C7", .07, vol=.25))), (.15, uso),
+                            (after(.25, uso), say("信じられない！", 1.05)), (after(.3, uso), .7 * sparkle(4, 24, 1.2))])  # no way, unbelievable!
+    yield "goal", mix([(0, mix(bells("G6 C7", .1, vol=.25))), (.12, say("おめでとう！")), (.7, .7 * sparkle(5, 14, .6))])  # congratulations!
 
 
+wanted = sys.argv[1:] or ["kawaii", "arcade", "anime"]
+OUT = os.environ.get("OUT", OUT)
 for pack in (kawaii, arcade, anime):
+    if pack.__name__ not in wanted:
+        continue
     for name, x in pack():
         rms = np.sqrt(np.mean(x[abs(x) > 0.05 * abs(x).max()] ** 2))
         x = np.tanh(x * 0.16 / rms)                     # same loudness for every sound, soft peaks

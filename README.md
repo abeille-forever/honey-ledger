@@ -44,4 +44,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md): how the code is organised, how to run th
 
 ## License
 
-MIT, see `LICENSE`. Not affiliated with or endorsed by Blizzard Entertainment.
+MIT, see `LICENSE`. The anime loot sounds use VOICEVOX:四国めたん (Shikoku Metan) and have their own terms, see `HoneyLedger/Media/CREDITS.md`. Not affiliated with or endorsed by Blizzard Entertainment.
