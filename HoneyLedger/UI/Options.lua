@@ -102,6 +102,7 @@ function UI.BuildOptions(content, f)
     T(6, "opt_t_split", function() return Settings().splitInstance end, function(v) Settings().splitInstance = v end)
     T(7, "opt_t_recv", function() return Settings().countPushed end, function(v) Settings().countPushed = v end)
     T(8, "opt_t_bar", function() return ns.DB.ui.compactShown end, function(v) UI.SetCompact(v) end)
+    T(9, "opt_t_minimap", function() return ns.DB.ui.minimapShown end, function(v) UI.SetMinimap(v) end)
 
     -- Place les cases selon que TSM est présent ou non (sans TSM, le bloc "prix TSM" disparaît)
     local laid

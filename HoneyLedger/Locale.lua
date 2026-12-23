@@ -82,6 +82,7 @@ en.opt_t_auto, fr.opt_t_auto     = "Start on the first loot", "Démarrer au prem
 en.opt_t_rest, fr.opt_t_rest     = "Pause in rested areas", "Pause en zone de repos"
 en.opt_t_recv, fr.opt_t_recv     = "Count received items", "Compter les objets reçus"
 en.opt_t_bar, fr.opt_t_bar       = "Show the mini bar", "Afficher la mini-barre"
+en.opt_t_minimap, fr.opt_t_minimap = "Show the minimap button", "Bouton sur la minicarte"
 en.c_theme_set, fr.c_theme_set   = "theme: %s", "thème : %s"
 en.c_theme_example, fr.c_theme_example = "example: /hl theme honey  (night, honey, slate)", "exemple : /hl theme miel  (nuit, miel, ardoise)"
 en.c_size_set, fr.c_size_set     = "size: %s", "taille : %s"
@@ -126,6 +127,7 @@ en.c_lang_example, fr.c_lang_example = "example: /hl lang en  |  fr  |  auto", "
 en.help = [[commands (French commands work too):
   |cffffd133/hl|r  open / close the window
   |cffffd133/hl bar|r  show / hide the mini bar
+  |cffffd133/hl minimap|r  show / hide the minimap button
   |cffffd133/hl start|r  |cffffd133pause|r  |cffffd133end|r  |cffffd133cancel|r  manage the session
   |cffffd133/hl reset|r  restart the session from zero  (|cffffd133/hl reset all|r also wipes the history)
   |cffffd133/hl goal 300|r  goal in gold  (|cffffd133goal stop|r to remove, |cffffd133goal zero|r to restart the count)
@@ -142,6 +144,7 @@ en.help = [[commands (French commands work too):
 fr.help = [[commandes (les commandes en anglais marchent aussi) :
   |cffffd133/hl|r  ouvre / ferme la fenêtre
   |cffffd133/hl barre|r  affiche / cache la mini-barre
+  |cffffd133/hl minicarte|r  affiche / cache le bouton de la minicarte
   |cffffd133/hl demarrer|r  |cffffd133pause|r  |cffffd133terminer|r  |cffffd133annuler|r  gère la session
   |cffffd133/hl reset|r  remet la session à zéro  (|cffffd133/hl reset tout|r efface aussi l'historique)
   |cffffd133/hl objectif 300|r  objectif en or  (|cffffd133objectif stop|r pour l'enlever, |cffffd133objectif zero|r pour repartir de 0)

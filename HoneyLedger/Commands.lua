@@ -5,6 +5,7 @@ local Util, Session, L = ns.Util, ns.Session, ns.L
 -- Tous les mots acceptés pour chaque commande (accents et majuscules ignorés)
 local ALIASES = {
     bar      = { "barre", "bar", "compact" },
+    minimap  = { "minimap", "minicarte", "carte", "bouton", "button", "icon", "icone" },
     start    = { "demarrer", "start", "begin", "commencer", "lancer" },
     pause    = { "pause", "reprendre", "resume", "continuer" },
     stop     = { "terminer", "stop", "end", "finish", "fin", "finir" },
@@ -71,6 +72,8 @@ local function Handle(msg)
         ns.UI.Toggle()
     elseif cmd == "bar" then
         ns.UI.ToggleCompact()
+    elseif cmd == "minimap" then
+        ns.UI.ToggleMinimap()
     elseif cmd == "start" then
         if DB.current then Util.Print(L.c_already) else Session.Start() end
     elseif cmd == "pause" then

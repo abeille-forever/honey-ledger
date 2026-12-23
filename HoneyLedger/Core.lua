@@ -87,7 +87,7 @@ local defaults = {
         theme = "night",           -- "night", "honey" ou "slate"
         scale = 1,                 -- taille de la fenêtre (0.8 à 1.5)
     },
-    ui = { compactShown = true },
+    ui = { compactShown = true, minimapShown = true },
     history = {},
     items = {},
 }

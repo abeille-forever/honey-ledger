@@ -423,3 +423,16 @@ UnitIsAFK, GetUnitSpeed, UnitAffectingCombat, IsInInstance = realAFK, realSpeed,
 rawset(_G, "issecretvalue", nil)
 cmd("stop"); ns.DB.history = {}
 print("OK 0.5.4 valeurs secrètes")
+-- 0.5.5 : bouton sur la minicarte
+local mb = ns.UI.minimapButton
+assert(mb and mb._shown == true, "bouton minicarte affiché par défaut")
+cmd("minimap"); assert(mb._shown == false and ns.DB.ui.minimapShown == false, "/hl minimap le cache")
+cmd("minicarte"); assert(mb._shown == true and ns.DB.ui.minimapShown == true, "/hl minicarte le remontre")
+ns.UI.main:Show(); ns.UI.SetTab("options"); _Tick(1)
+local t9 = ns.UI.main.opt.toggles[9]; t9._script_OnClick(t9); assert(ns.DB.ui.minimapShown == false, "case des options"); t9._script_OnClick(t9)
+local shown = ns.UI.main:IsShown(); mb._script_OnClick(mb, "LeftButton"); assert(ns.UI.main:IsShown() ~= shown, "clic : ouvre / ferme la fenêtre")
+mb._script_OnClick(mb, "LeftButton")
+cmd("start"); local run = ns.DB.current.running; mb._script_OnClick(mb, "RightButton")
+assert(ns.DB.current.running ~= run, "clic droit : pause"); mb._script_OnEnter(mb); cmd("stop"); ns.DB.history = {}
+_MAPSHAPE = "SQUARE"; ns.DB.ui.minimapAngle = 45; mb._script_OnEnter(mb)
+print("OK 0.5.5 minicarte")

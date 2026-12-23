@@ -22,4 +22,5 @@ UI\UI.lua
 UI\Options.lua
 UI\Main.lua
 UI\Compact.lua
+UI\Minimap.lua
 Commands.lua

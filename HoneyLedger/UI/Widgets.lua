@@ -9,7 +9,7 @@ local FONT = STANDARD_TEXT_FONT
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 
 -- Dimensions communes de la fenêtre principale
-local W, H, PAD = 480, 506, 14
+local W, H, PAD = 480, 532, 14
 local ROW_W = W - 2 * PAD
 Widgets.W, Widgets.H, Widgets.PAD, Widgets.ROW_W = W, H, PAD, ROW_W
 
