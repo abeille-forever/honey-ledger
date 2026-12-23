@@ -3,7 +3,7 @@
 Versioning: MAJOR.MINOR.PATCH. 0.x versions are betas.
 PATCH = bug fix, MINOR = new feature, 1.0.0 = first stable release.
 
-## Unreleased
+## 0.6.0 (beta)
 - Three new fun themes, each with its own background: **Cyber** (neon grid and sunset), **Kawaii** (hearts, stars and cherry blossoms) and **Rainbow** (the colors slowly cycle). Pick one in the Options or with `/hl theme cyber`.
 - Loot sounds, **off by default**: a sound when you loot a rare, epic or legendary item, and when you reach your gold goal. Three packs: Kawaii (bells and sparkles), Arcade (8-bit) and Anime (a Japanese character voice, VOICEVOX:四国めたん). Pick one in the Options or with `/hl sound kawaii`; `/hl sound off` turns them off.
 - When several items drop at once, only the best one makes a sound.
