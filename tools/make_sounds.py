@@ -114,7 +114,7 @@ def anime():
     def after(start, x):
         return start + len(x) / SR
 
-    yield "rare", mix([(0, bell(hz("A6"), .5, .25)), (.05, say("すごーい！"))])                  # sugoi: awesome!
+    yield "rare", mix([(0, bell(hz("A6"), .3, .18)), (.12, say("すっごーい！"))])                  # sugoi: awesome!
     yield "epic", mix([(0, mix(bells("E6 A6 C#7", .06, vol=.25))), (.1, say("やったー！"))])      # yatta: I did it!
     uso = say("うっそー！")
     yield "legendary", mix([(0, mix(bells("C6 E6 G6 C7", .07, vol=.25))), (.15, uso),
