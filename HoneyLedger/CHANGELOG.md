@@ -3,7 +3,7 @@
 Versioning: MAJOR.MINOR.PATCH. 0.x versions are betas.
 PATCH = bug fix, MINOR = new feature, 1.0.0 = first stable release.
 
-## Unreleased
+## 0.5.5 (beta)
 - New minimap button. Click: open the window. Right-click: pause / resume. Drag: move it around the map (square minimaps are supported). Its tooltip shows your current gold per hour. Hide it with the "Show the minimap button" option or `/hl minimap`.
 - The window is slightly taller so all the options fit.
 
