@@ -16,15 +16,16 @@ function UI.BuildOptions(content, f)
     p.groups = {}
     p.toggles = {}
 
-    local function Cell(col, row, labelKey)
-        local x, y = (col - 1) * COL_W, -(row - 1) * 46
+    -- down : décalage vers le bas en plus de la ligne (les thèmes prennent deux rangées)
+    local function Cell(col, row, labelKey, down)
+        local x, y = (col - 1) * COL_W, -(row - 1) * 46 - (down or 0)
         local fs = Text(p, 10, "muted", "LEFT")
         fs:SetPoint("TOPLEFT", x + 6, y - 2)
         p.labels[#p.labels + 1] = { fs, labelKey }
         return x + 6, y - 18, fs
     end
 
-    -- Colonne de gauche : langue, thème, taille, objectif, données
+    -- Colonne de gauche : langue, thème, sons, taille, objectif, données
     local x, y = Cell(1, 1, "opt_language")
     p.groups.lang = Chips(p, x, y, {
         { key = "auto", lk = "opt_auto", w = 56 }, { key = "fr", label = "Français", w = 76 }, { key = "en", label = "English", w = 70 },
@@ -34,13 +35,24 @@ function UI.BuildOptions(content, f)
     end, function(k) return (Settings().lang or "auto") == k end)
 
     x, y = Cell(1, 2, "opt_theme")
-    local themeDefs = {}
-    local widths = { night = 62, honey = 62, slate = 70 }
-    for i, name in ipairs(THEME_ORDER) do themeDefs[i] = { key = name, lk = "th_" .. name, w = widths[name] } end
-    p.groups.theme = Chips(p, x, y, themeDefs, function(k) UI.SetTheme(k) end,
-        function(k) return Settings().theme == k end)
+    -- Deux rangées de trois : les sobres, puis les fantaisie
+    local themeDefs = { {}, {} }
+    for i, name in ipairs(THEME_ORDER) do
+        table.insert(themeDefs[i <= 3 and 1 or 2], { key = name, lk = "th_" .. name, w = (i % 3 == 0) and 78 or 62 })
+    end
+    local function PickTheme(k) UI.SetTheme(k) end
+    local function IsTheme(k) return Settings().theme == k end
+    p.groups.theme = Chips(p, x, y, themeDefs[1], PickTheme, IsTheme)
+    p.groups.themeFun = Chips(p, x, y - 24, themeDefs[2], PickTheme, IsTheme)
+    local DOWN = 24
 
-    x, y = Cell(1, 3, "opt_size")
+    x, y = Cell(1, 3, "opt_sound", DOWN)
+    local soundDefs = {}
+    for i, name in ipairs(ns.Sounds.ORDER) do soundDefs[i] = { key = name, lk = "snd_" .. name, w = 50 } end
+    p.groups.sound = Chips(p, x, y, soundDefs, function(k) ns.Sounds.Set(k); p.groups.sound:Refresh() end,
+        function(k) return Settings().sound == k end)
+
+    x, y = Cell(1, 4, "opt_size", DOWN)
     local sizeDefs = {
         { key = 0.85, label = "S", w = 36 }, { key = 1, label = "M", w = 36 },
         { key = 1.2, label = "L", w = 36 }, { key = 1.4, label = "XL", w = 36 },
@@ -48,7 +60,7 @@ function UI.BuildOptions(content, f)
     p.groups.size = Chips(p, x, y, sizeDefs, function(k) UI.SetScale(k) end,
         function(k) return math.abs((Settings().scale or 1) - k) < 0.01 end)
 
-    x, y = Cell(1, 4, "opt_goal")
+    x, y = Cell(1, 5, "opt_goal", DOWN)
     local function ApplyGoal()
         local amount = tonumber(((p.goalAmount:GetText() or ""):gsub(",", ".")))
         if amount and amount > 0 then
@@ -68,7 +80,7 @@ function UI.BuildOptions(content, f)
     end)
     p.goalOff:SetPoint("LEFT", p.goalOk, "RIGHT", 4, 0)
 
-    x, y = Cell(1, 5, "opt_data")
+    x, y = Cell(1, 6, "opt_data", DOWN)
     p.clearHist = ConfirmButton(p, "btn_clear", 150, 22, function() Session.ClearHistory() end)
     p.clearHist:SetPoint("TOPLEFT", x, y)
     f.clearHist = p.clearHist

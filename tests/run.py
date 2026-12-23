@@ -104,6 +104,9 @@ function _SetZone(z) zone = z; _FireEvent("ZONE_CHANGED_NEW_AREA") end
 IsResting = function() return false end
 _TAXI, _INST, _INSTID, _DEAD = false, false, 0, false
 UnitOnTaxi = function() return _TAXI end
+_SOUNDS = {}
+PlaySoundFile = function(path, channel) _SOUNDS[#_SOUNDS+1] = path; return true end
+CreateColor = function(r,g,b,a) return {r=r,g=g,b=b,a=a} end
 Minimap = CreateFrame("Frame")
 _MAPSHAPE = "ROUND"
 GetMinimapShape = function() return _MAPSHAPE end
@@ -148,5 +151,6 @@ for fn in files:
     src = open(os.path.join(base, fn), encoding='utf-8').read()
     loader(src, fn, lua.eval("_NS"))
 print("loaded:", ", ".join(files))
+lua.globals()._FileExists = lambda p: os.path.isfile(os.path.join(base, p))
 test = open(os.path.join(HERE, 'scenario.lua'), encoding='utf-8').read()
 lua.execute(test)

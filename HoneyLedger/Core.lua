@@ -84,7 +84,8 @@ local defaults = {
         splitInstance = true,      -- nouvelle session à chaque entrée ou sortie d'instance
         countPushed = false,       -- compter aussi les objets "reçus" (quêtes, achats)
         lang = "auto",             -- "auto" (langue du jeu), "fr" ou "en"
-        theme = "night",           -- "night", "honey" ou "slate"
+        theme = "night",           -- voir UI/Theme.lua
+        sound = "off",             -- sons de butin : "off", "kawaii", "arcade" ou "anime"
         scale = 1,                 -- taille de la fenêtre (0.8 à 1.5)
     },
     ui = { compactShown = true, minimapShown = true },

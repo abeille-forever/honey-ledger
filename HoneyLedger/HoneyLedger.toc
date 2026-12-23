@@ -15,6 +15,7 @@ Items.lua
 Prices.lua
 Stats.lua
 Session.lua
+Sounds.lua
 Loot.lua
 UI\Theme.lua
 UI\Widgets.lua

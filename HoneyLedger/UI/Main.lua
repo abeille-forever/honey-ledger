@@ -38,12 +38,22 @@ function UI.BuildMain()
     accent:SetPoint("TOPLEFT", 1, -1)
     accent:SetPoint("TOPRIGHT", -1, -1)
     accent:SetHeight(2)
-    Tex(accent, "accent")
+    ns.Theme.reg.grad[#ns.Theme.reg.grad + 1] = accent
+
+    -- Dessin de fond des thèmes fantaisie (caché dans les thèmes sobres)
+    f.art = f:CreateTexture(nil, "BACKGROUND", nil, 2)
+    f.art:SetPoint("TOPLEFT", 1, -1)
+    f.art:SetPoint("BOTTOMRIGHT", -1, 1)
+    ns.Theme.reg.art[#ns.Theme.reg.art + 1] = f.art
+    f:SetScript("OnUpdate", ns.Theme.Cycle)
 
     -- En-tête : titre et boutons de session
     local title = Text(f, 14, "text", "LEFT", true)
     title:SetPoint("TOPLEFT", PAD, -14)
-    title:SetText("Honey |cffffd133Ledger|r")
+    title:SetText("Honey")
+    local title2 = Text(f, 14, "title", "LEFT", true)
+    title2:SetPoint("LEFT", title, "RIGHT", 4, 0)
+    title2:SetText("Ledger")
 
     f.close = Button(f, "×", 24, 22, function() f:Hide() end)
     f.close:SetPoint("TOPRIGHT", -10, -10)
@@ -111,7 +121,7 @@ function UI.BuildMain()
 
     -- Contenu
     local content = CreateFrame("Frame", nil, f)
-    content:SetSize(ROW_W, 290)
+    content:SetSize(ROW_W, 304)
     content:SetPoint("TOPLEFT", PAD, -182)
     f.content = content
 
@@ -181,7 +191,7 @@ function UI.BuildMain()
     -- Pied : objectif
     local goal = CreateFrame("Frame", nil, f)
     goal:SetSize(ROW_W, 44)
-    goal:SetPoint("TOPLEFT", PAD, -478)
+    goal:SetPoint("TOPLEFT", PAD, -492)
     f.goal = goal
     goal.label = Text(goal, 11, "text", "LEFT")
     goal.label:SetPoint("TOPLEFT", 0, -2)
@@ -347,7 +357,7 @@ local function RefreshGoal(f, metric)
     g.label:SetTextColor(lc[1], lc[2], lc[3])
     g.value:SetTextColor(col[1], col[2], col[3])
     g.value:SetText(Util.Money(prog) .. " / " .. Util.Money(goal.copper) .. "  (" .. math.floor(frac * 100) .. " %)")
-    g.fill:SetColorTexture(col[1], col[2], col[3], 1)
+    ns.Theme.Gradient(g.fill, col, done and C.good or C.accent2)
     g.fill:SetWidth(math.max(1, ROW_W * frac))
     g.check:SetShown(done)
 end

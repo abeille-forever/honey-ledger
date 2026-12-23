@@ -21,6 +21,7 @@ local ALIASES = {
     lang     = { "lang", "langue", "language" },
     version  = { "version", "ver", "v" },
     theme    = { "theme", "themes", "skin", "apparence" },
+    sound    = { "sound", "sounds", "son", "sons" },
     size     = { "size", "scale", "taille", "echelle" },
     help     = { "aide", "help", "?", "h" },
 }
@@ -149,12 +150,22 @@ local function Handle(msg)
         Util.Print(ns.Lf("c_st_zone", ns.zone))
         Util.Print(ns.Lf("c_version", ns.version, tostring(ns.DB.schema)))
     elseif cmd == "theme" then
-        local names = { night = "night", nuit = "night", honey = "honey", miel = "honey", slate = "slate", ardoise = "slate" }
+        local names = { night = "night", nuit = "night", honey = "honey", miel = "honey", slate = "slate", ardoise = "slate",
+            cyber = "cyber", cyberpunk = "cyber", kawaii = "kawaii", manga = "kawaii",
+            rainbow = "rainbow", ["arc-en-ciel"] = "rainbow", arcenciel = "rainbow" }
         local pick = names[restN]
         if pick and ns.UI.SetTheme(pick) then
             Util.Print(ns.Lf("c_theme_set", pick))
         else
             Util.Print(L.c_theme_example)
+        end
+    elseif cmd == "sound" then
+        local pick = Is(restN, NO) and "off" or (restN == "aucun" and "off") or restN
+        if ns.Sounds.Set(pick) then
+            Util.Print(ns.Lf("c_sound_set", pick))
+            ns.UI.Refresh()
+        else
+            Util.Print(L.c_sound_example)
         end
     elseif cmd == "size" then
         local v = tonumber((rest:gsub(",", ".")))

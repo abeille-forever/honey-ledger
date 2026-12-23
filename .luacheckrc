@@ -23,7 +23,7 @@ read_globals = {
     -- frames and UI
     "CreateFrame", "UIParent", "GameTooltip", "UISpecialFrames", "STANDARD_TEXT_FONT",
     -- game API
-    "C_AddOns", "GetAddOnMetadata", "C_Item", "GetItemInfo", "C_Timer", "GetTime",
+    "C_AddOns", "GetAddOnMetadata", "C_Item", "GetItemInfo", "C_Timer", "PlaySoundFile", "CreateColor", "GetTime",
     "GetLocale", "GetRealZoneText", "UnitOnTaxi", "Minimap", "GetMinimapShape", "GetCursorPosition", "UnitIsAFK", "GetUnitSpeed", "UnitAffectingCombat", "UnitCastingInfo", "UnitChannelInfo", "IsInInstance", "GetInstanceInfo", "UnitIsDeadOrGhost", "GetZoneText", "IsResting", "geterrorhandler", "issecretvalue",
     -- WoW extras to standard Lua
     "time", "date", "tinsert",

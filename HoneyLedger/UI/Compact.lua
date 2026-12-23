@@ -27,6 +27,8 @@ function UI.BuildCompact()
     c.time = Text(c, 10, "muted", "RIGHT")
     c.time:SetPoint("BOTTOMRIGHT", -10, 7)
 
+    c:SetScript("OnUpdate", ns.Theme.Cycle)
+
     local moved = false
     c:SetScript("OnDragStart", function(self) moved = true; self:StartMoving() end)
     c:SetScript("OnDragStop", function(self) self:StopMovingOrSizing(); SavePos(self, "compact") end)

@@ -82,6 +82,7 @@ local function CheckGoal()
     if prog and prog >= goal.copper then
         goal.done = true
         Util.Print(L.goal_msg)
+        ns.Sounds.Play("goal")
     end
 end
 

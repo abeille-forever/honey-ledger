@@ -58,7 +58,8 @@ local VALID = {
     metric = { pnj = true, hv = true, best = true },
     ahSource = { auctionator = true, tsm = true },
     lang = { auto = true, fr = true, en = true },
-    theme = { night = true, honey = true, slate = true },
+    theme = { night = true, honey = true, slate = true, cyber = true, kawaii = true, rainbow = true },
+    sound = { off = true, kawaii = true, arcade = true, anime = true },
 }
 function Migrations.Sanitize(db, defaults)
     local s, d = db.settings, defaults.settings

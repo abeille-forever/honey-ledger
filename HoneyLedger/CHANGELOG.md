@@ -3,6 +3,11 @@
 Versioning: MAJOR.MINOR.PATCH. 0.x versions are betas.
 PATCH = bug fix, MINOR = new feature, 1.0.0 = first stable release.
 
+## Unreleased
+- Three new fun themes, each with its own background: **Cyber** (neon grid and sunset), **Kawaii** (hearts, stars and cherry blossoms) and **Rainbow** (the colors slowly cycle). Pick one in the Options or with `/hl theme cyber`.
+- Loot sounds, **off by default**: a sound when you loot a rare, epic or legendary item, and when you reach your gold goal. Three packs: Kawaii (bells and sparkles), Arcade (8-bit) and Anime (a Japanese voice). Pick one in the Options or with `/hl sound kawaii`; `/hl sound off` turns them off.
+- When several items drop at once, only the best one makes a sound.
+
 ## 0.5.5 (beta)
 - New minimap button. Click: open the window. Right-click: pause / resume. Drag: move it around the map (square minimaps are supported). Its tooltip shows your current gold per hour. Hide it with the "Show the minimap button" option or `/hl minimap`.
 - The window is slightly taller so all the options fit.

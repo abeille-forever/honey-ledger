@@ -436,3 +436,38 @@ cmd("start"); local run = ns.DB.current.running; mb._script_OnClick(mb, "RightBu
 assert(ns.DB.current.running ~= run, "clic droit : pause"); mb._script_OnEnter(mb); cmd("stop"); ns.DB.history = {}
 _MAPSHAPE = "SQUARE"; ns.DB.ui.minimapAngle = 45; mb._script_OnEnter(mb)
 print("OK 0.5.5 minicarte")
+-- 0.6.0 : thèmes fantaisie et sons
+local function link(color, id) return "Vous recevez le butin : |c" .. color .. "|Hitem:" .. id .. "::::::::60:|h[X]|h|r." end
+assert(ns.defaults.settings.sound == "off" and ns.DB.settings.sound == "off", "sons coupés par défaut")
+ev("CHAT_MSG_LOOT", link("ffa335ee", 7910)); _Tick(1)
+assert(#_SOUNDS == 0, "aucun son tant que le joueur n'en a pas choisi")
+cmd("son kawaii"); assert(ns.DB.settings.sound == "kawaii" and #_SOUNDS == 1 and _SOUNDS[1]:find("kawaii_epic.ogg", 1, true), "exemple au choix du pack")
+_SOUNDS = {}
+ev("CHAT_MSG_LOOT", link("ffffffff", 2589)); ev("CHAT_MSG_LOOT", link("ff1eff00", 6666)); _Tick(1)
+assert(#_SOUNDS == 0, "blanc et vert : pas de son")
+ev("CHAT_MSG_LOOT", link("ff0070dd", 7910)); ev("CHAT_MSG_LOOT", link("nIQ4:", 7910)); ev("CHAT_MSG_LOOT", link("ff0070dd", 7910)); _Tick(1)
+assert(#_SOUNDS == 1 and _SOUNDS[1]:find("kawaii_epic", 1, true), "ramassage groupé : un seul son, celui du meilleur objet")
+ev("CHAT_MSG_LOOT", link("ff0070dd", 7910)); _Tick(1); assert(_SOUNDS[2]:find("kawaii_rare", 1, true))
+cmd("sound anime"); _SOUNDS = {}; ev("CHAT_MSG_LOOT", link("ffff8000", 999999)); _Tick(1)
+assert(_SOUNDS[1]:find("anime_legendary", 1, true), "objet inconnu du cache : la couleur du lien suffit")
+_G.MailFrame = { IsShown = function() return true end }; _SOUNDS = {}
+ev("CHAT_MSG_LOOT", link("ffa335ee", 7910)); _Tick(1); assert(#_SOUNDS == 0, "courrier : pas de son"); _G.MailFrame = nil
+ns.UI.main:Show(); ns.UI.SetTab("options"); _Tick(1)
+local sg = ns.UI.main.opt.groups.sound
+sg.buttons[1]._script_OnClick(sg.buttons[1]); assert(ns.DB.settings.sound == "off" and #_SOUNDS == 0, "bouton Aucun")
+cmd("son arcade"); cmd("son non"); assert(ns.DB.settings.sound == "off"); cmd("son n'importe"); assert(ns.DB.settings.sound == "off")
+for _, pack in ipairs(ns.Sounds.ORDER) do if pack ~= "off" then for _, n in ipairs({ "rare", "epic", "legendary", "goal" }) do
+    assert(_FileExists("Media/Sounds/" .. pack .. "_" .. n .. ".ogg"), pack .. " " .. n) end end end
+for _, name in ipairs(ns.Theme.ORDER) do
+    local bad = { settings = { theme = name, sound = "off" }, ui = {} }
+    ns.Migrations.Sanitize(bad, ns.defaults); assert(bad.settings.theme == name, "thème gardé au rechargement : " .. name)
+    assert(ns.UI.SetTheme(name)); _Tick(1); assert(ns.L["th_" .. name])
+    for _, k in ipairs({ "bg", "panel", "line", "accent", "accent2", "title", "text", "muted", "good", "warn", "bad" }) do assert(ns.Theme.C[k], name .. " " .. k) end
+    if ns.Theme.C.art then assert(_FileExists("Media/Art/" .. ns.Theme.C.art .. ".tga")) end
+end
+cmd("theme arc-en-ciel"); _Tick(1); local a1 = ns.Theme.C.accent[1] + ns.Theme.C.accent[2] * 10; _Tick(3)
+assert(math.abs(a1 - ns.Theme.C.accent[1] - ns.Theme.C.accent[2] * 10) > 0.01, "l'arc-en-ciel défile")
+cmd("theme manga"); assert(ns.DB.settings.theme == "kawaii"); cmd("theme cyberpunk"); assert(ns.DB.settings.theme == "cyber")
+cmd("theme nuit"); assert(ns.Theme.C.art == nil and not ns.Theme.C.cycle and ns.Theme.THEMES.night.accent[1] == 1, "retour à la nuit : ni dessin ni défilement")
+cmd("stop"); ns.DB.history = {}
+print("OK 0.6.0 thèmes et sons")
