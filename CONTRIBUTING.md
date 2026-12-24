@@ -72,7 +72,7 @@ They load the files in the `.toc` order, like the game, and run in strict mode: 
 Releases are published automatically (maintainer only):
 
 1. Raise `## Version` in `HoneyLedger/HoneyLedger.toc`.
-2. Add a `## <version>` section at the top of `HoneyLedger/CHANGELOG.md`, written for players.
+2. In `HoneyLedger/CHANGELOG.md`, turn `## [Unreleased]` into `## [<version>] - YYYY-MM-DD` and add a new empty `## [Unreleased]` above it. Write for players: one change per line, starting with `New`, `Fixed` or `Removed` when it fits, saying what they will notice and which option or command it is. No code words.
 3. Push to `main`. No tag needed.
 
 On every push to `main`, the `release` workflow looks at the `.toc` version. If it has no GitHub release yet, it runs the code check and the tests, checks that the changelog has notes for it, builds the zip, uploads it to CurseForge (Beta for 0.x, Release from 1.0.0) and creates the GitHub release (and its `v<version>` tag) with the same zip. If anything is wrong, nothing is published. If the version is already released, the workflow stops right away, so ordinary pushes publish nothing.
