@@ -4,6 +4,8 @@ ev("ADDON_LOADED", "HoneyLedger")
 ev("PLAYER_ENTERING_WORLD")
 assert(ns.DB, "DB manquante")
 assert(ns.DB.settings.autostart == true)
+assert(ns.DB.settings.pauseDry == true and ns.DB.settings.dryMinutes == 5)
+ns.DB.settings.pauseDry = false   -- coupée ici : les anciens tests laissent filer de longues minutes sans butin
 
 -- premier butin -> démarre auto
 ev("CHAT_MSG_LOOT", "Vous recevez le butin : |cffffffff|Hitem:2770::::::::60:|h[Minerai de cuivre]|h|rx3.")
@@ -483,3 +485,26 @@ cmd("theme manga"); assert(ns.DB.settings.theme == "kawaii"); cmd("theme cyberpu
 cmd("theme nuit"); assert(ns.Theme.C.art == nil and not ns.Theme.C.cycle and ns.Theme.THEMES.night.accent[1] == 1, "retour à la nuit : ni dessin ni défilement")
 cmd("stop"); ns.DB.history = {}
 print("OK 0.6.0 thèmes et sons")
+-- 0.6.1 : pause sans butin, en extérieur seulement
+ns.DB.settings.pauseDry = true; _SPEED, _COMBAT, _INST, _AFK = 7, false, false, false
+local function wait(n) for _ = 1, n do _Tick(1) end end
+_SetZone("Winterspring"); cmd("start"); loot(); wait(60); loot()
+local d0 = ns.DB.current.elapsed
+wait(290); assert(ns.DB.current.elapsed >= d0 + 289, "avant la limite, le temps compte")
+wait(30); assert(math.abs(ns.DB.current.elapsed - d0) <= 2, "à 5 min, elles sont retirées et le chrono s'arrête")
+local _, dl = ns.UI.StateColor(); assert(dl == ns.L.state_dry)
+assert(math.abs(ns.DB.current.zoneSec["Winterspring"] - ns.DB.current.elapsed) <= 2, "la zone aussi")
+loot(); wait(10); assert(ns.DB.current.elapsed >= d0 + 9, "le butin relance le chrono")
+loot(); d0 = ns.DB.current.elapsed; wait(200); _COMBAT = true; wait(1); _COMBAT = false; wait(200)
+assert(ns.DB.current.elapsed >= d0 + 400, "un combat remet le compteur à zéro")
+wait(200); assert(ns.Session.AutoPause() == "dry"); _COMBAT = true; wait(1); assert(ns.Session.AutoPause() == nil, "un combat relance"); _COMBAT = false
+_INST = true; d0 = ns.DB.current.elapsed; wait(900); assert(ns.DB.current.elapsed >= d0 + 899, "en instance : tout le temps compte"); _INST = false
+-- AFK et sans butin ensemble : jamais retiré deux fois
+loot(); wait(30); d0 = ns.DB.current.elapsed; _SPEED = 0; wait(265); _AFK = true; wait(5); _AFK = false; _SPEED = 7; wait(5)
+assert(math.abs(ns.DB.current.elapsed - d0 - 5) <= 3, "AFK puis sans butin : une seule fois")
+cmd("pause"); cmd("pause"); assert(ns.Session.AutoPause() == nil and ns.DB.current.running)
+cmd("sansbutin 1"); loot(); wait(70); assert(ns.Session.AutoPause() == "dry", "délai réglable"); cmd("noloot off"); assert(ns.Session.AutoPause() == nil and not ns.DB.settings.pauseDry)
+cmd("noloot 5"); assert(ns.DB.settings.pauseDry and ns.DB.settings.dryMinutes == 5); cmd("noloot 0.2"); assert(ns.DB.settings.dryMinutes == 5)
+local t10 = ns.UI.main.opt.toggles[10]; t10._script_OnClick(t10); assert(ns.DB.settings.pauseDry == false); t10._script_OnClick(t10)
+cmd("stop"); ns.DB.history = {}
+print("OK 0.6.1 pause sans butin")

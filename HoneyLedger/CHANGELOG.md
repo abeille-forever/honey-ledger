@@ -3,6 +3,10 @@
 All notable changes to Honey Ledger, newest first. 0.x versions are betas.
 
 ## [Unreleased]
+- New option: Pause when not looting, on by default. Outdoors, after 5 minutes without loot or combat, the timer stops and those minutes are removed from the session. It resumes at your next loot or fight. The status shows "Paused: no loot".
+- This pause never applies in dungeons, raids and battlegrounds, where long stretches without loot are part of the run.
+- Change the delay with `/hl noloot 10`, or turn it off with `/hl noloot off`.
+- The window is slightly taller to fit the new options.
 - Loot sounds now follow the value of what you loot instead of its color: a small sound from 5 gold, a more cheerful one from 20 gold. Worthless rares such as commissions stay silent.
 - Epic and legendary items still always make their sound.
 - Both amounts can be changed in the Options tab, or with `/hl sound 5 20`.

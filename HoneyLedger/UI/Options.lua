@@ -138,13 +138,17 @@ function UI.BuildOptions(content, f)
     T(8, "opt_t_bar", function() return ns.DB.ui.compactShown end, function(v) UI.SetCompact(v) end)
     T(9, "opt_t_minimap", function() return ns.DB.ui.minimapShown end, function(v) UI.SetMinimap(v) end)
 
+    T(10, "opt_t_dry", function() return Settings().pauseDry end, function(v) Settings().pauseDry = v end)
+    local ORDER = { 1, 2, 3, 4, 10, 5, 6, 7, 8, 9 }   -- ordre à l'écran : les pauses restent ensemble
+
     -- Place les cases selon que TSM est présent ou non (sans TSM, le bloc "prix TSM" disparaît)
     local laid
     local function Layout(hasTSM)
         if laid == hasTSM then return end
         laid = hasTSM
         local base = -((hasTSM and 2 or 1) * 46) - 6
-        for i, t in ipairs(p.toggles) do
+        for i, n in ipairs(ORDER) do
+            local t = p.toggles[n]
             t:ClearAllPoints()
             t:SetPoint("TOPLEFT", p, "TOPLEFT", COL_W + 6, base - (i - 1) * 22)
         end

@@ -20,6 +20,7 @@ en.state_run, fr.state_run       = "Running", "En cours"
 en.state_paused, fr.state_paused = "Paused", "En pause"
 en.state_taxi, fr.state_taxi     = "Paused: flying", "En pause : en vol"
 en.state_rest, fr.state_rest     = "Paused: resting", "En pause : au repos"
+en.state_dry, fr.state_dry       = "Paused: no loot", "En pause : pas de butin"
 en.state_afk, fr.state_afk       = "Paused: AFK", "En pause : AFK"
 
 en.hero_cap, fr.hero_cap         = "GOLD PER HOUR", "OR PAR HEURE"
@@ -130,6 +131,9 @@ en.c_st_zone, fr.c_st_zone       = "detected zone: %s", "zone détectée : %s"
 en.c_split, fr.c_split = "new instance: the previous session was saved in History.", "nouvelle instance : la session précédente est enregistrée dans l'historique."
 en.opt_t_taxi, fr.opt_t_taxi = "Pause during flights", "Pause pendant les vols"
 en.opt_t_afk, fr.opt_t_afk   = "Pause when AFK", "Pause quand je suis AFK"
+en.opt_t_dry, fr.opt_t_dry   = "Pause when not looting (outdoors)", "Pause sans butin (en extérieur)"
+en.c_dry_set, fr.c_dry_set   = "pause after %s min without loot (outdoors).", "pause après %s min sans butin (en extérieur)."
+en.c_dry_example, fr.c_dry_example = "example: /hl noloot 5  (minutes, 1 to 60)  or  /hl noloot off", "exemple : /hl sansbutin 5  (minutes, de 1 à 60)  ou  /hl sansbutin off"
 en.opt_t_split, fr.opt_t_split = "New session for each instance", "Nouvelle session par instance"
 en.c_db_newer, fr.c_db_newer = "your saved data comes from a newer version of the addon. Please update Honey Ledger.", "tes données viennent d'une version plus récente de l'addon. Mets Honey Ledger à jour."
 en.c_db_error, fr.c_db_error = "could not convert your saved data (step %s): %s. Please report this bug.", "impossible de convertir tes données (étape %s) : %s. Signale ce bug s'il te plaît."
@@ -148,6 +152,7 @@ en.help = [[commands (French commands work too):
   |cffffd133/hl cut 5|r  subtract a 5% AH fee
   |cffffd133/hl auto on|off|r  auto-start on the first loot
   |cffffd133/hl rest on|off|r  auto-pause in rested areas
+  |cffffd133/hl noloot 5|r  pause after 5 minutes without loot, outdoors  (|cffffd133noloot off|r to disable)
   |cffffd133/hl received on|off|r  also count "received" items (quests, purchases)
   |cffffd133/hl status|r  check the price sources
   |cffffd133/hl theme honey|r  night, honey, slate, cyber, kawaii or rainbow
@@ -168,6 +173,7 @@ fr.help = [[commandes (les commandes en anglais marchent aussi) :
   |cffffd133/hl commission 5|r  retire 5 % de commission HV
   |cffffd133/hl auto on|off|r  démarrage automatique au premier butin
   |cffffd133/hl repos on|off|r  pause auto en zone de repos
+  |cffffd133/hl sansbutin 5|r  pause après 5 minutes sans butin, en extérieur  (|cffffd133sansbutin off|r pour couper)
   |cffffd133/hl recus on|off|r  compter aussi les objets "reçus" (quêtes, achats)
   |cffffd133/hl etat|r  vérifie les sources de prix
   |cffffd133/hl theme miel|r  nuit, miel, ardoise, cyber, kawaii ou arc-en-ciel

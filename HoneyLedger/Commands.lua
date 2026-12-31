@@ -16,6 +16,7 @@ local ALIASES = {
     cut      = { "commission", "cut", "fee", "tax", "taxe", "frais" },
     auto     = { "auto", "automatique" },
     rest     = { "repos", "rest", "resting" },
+    dry      = { "sansbutin", "noloot", "dry" },
     received = { "recus", "recu", "received", "pushed" },
     status   = { "etat", "status", "state", "info" },
     lang     = { "lang", "langue", "language" },
@@ -142,6 +143,18 @@ local function Handle(msg)
             DB.settings[key] = v
             Util.Print(ns.Lf("c_toggled", rawCmd, v and L.word_on or L.word_off))
         end
+    elseif cmd == "dry" then
+        local v, minutes = OnOff(restN), tonumber((rest:gsub(",", ".")))
+        if minutes and minutes >= 1 and minutes <= 60 then
+            DB.settings.pauseDry, DB.settings.dryMinutes = true, minutes
+            Util.Print(ns.Lf("c_dry_set", minutes))
+        elseif v ~= nil then
+            DB.settings.pauseDry = v
+            Util.Print(ns.Lf("c_toggled", rawCmd, v and L.word_on or L.word_off))
+        else
+            Util.Print(L.c_dry_example)
+        end
+        ns.UI.Refresh()
     elseif cmd == "status" then
         local st = ns.Prices.Status()
         Util.Print(ns.Lf("c_st_auc", st.auctionator and ("|cff55dd77" .. L.word_found .. "|r") or ("|cffee6666" .. L.word_missing .. "|r")))

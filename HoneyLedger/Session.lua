@@ -9,6 +9,7 @@ function Session.Start()
     local DB = ns.DB
     if DB.current then return end
     DB.current = { start = time(), elapsed = 0, running = true, events = {}, zoneSec = {} }
+    Session.ResetDry()
     Stats.Invalidate()
     Bus:Fire("SESSION")
 end
@@ -20,6 +21,7 @@ function Session.Toggle()
         Session.Start()
     else
         s.running = not s.running
+        Session.ResetDry()
         Bus:Fire("SESSION")
     end
 end
@@ -52,6 +54,7 @@ function Session.Reset()
     local s = DB.current
     if not s then return false end
     DB.current = { start = time(), elapsed = 0, running = s.running, events = {}, zoneSec = {} }
+    Session.ResetDry()
     Stats.Invalidate()
     Bus:Fire("SESSION")
     return true
@@ -71,6 +74,7 @@ function Session.Record(kind, id, n, amount)
         Session.Start()
     end
     Session.idle = 0
+    Session.ResetDry()
     local evs = DB.current.events
     evs[#evs + 1] = { k = kind, id = id, n = n, a = amount, z = ns.zone }
     Stats.Invalidate()
@@ -88,12 +92,18 @@ local function Safe(fn, ...)
 end
 Session.Safe = Safe
 
--- Pause automatique : renvoie la raison ("afk", "taxi" ou "rest"), ou nil si le chrono doit tourner
+-- Temps écoulé sans rien ramasser ni combattre, et sa répartition par zone (pour pouvoir le retirer)
+local dry, dryZones = 0, {}
+function Session.ResetDry() dry, dryZones = 0, {} end
+local function DryLimit() return ns.DB.settings.dryMinutes * 60 end
+
+-- Pause automatique : renvoie la raison ("afk", "taxi", "rest" ou "dry"), ou nil si le chrono doit tourner
 function Session.AutoPause()
     local set = ns.DB.settings
     if set.pauseAFK and Safe(UnitIsAFK, "player") == true then return "afk" end
     if set.pauseTaxi and Safe(UnitOnTaxi, "player") == true then return "taxi" end
     if set.pauseResting and Safe(IsResting) == true then return "rest" end
+    if set.pauseDry and dry >= DryLimit() then return "dry" end
 end
 
 -- Une instance = une session : en entrant dans un donjon ou en en sortant, la session en cours
@@ -144,10 +154,30 @@ local function OnAFK(s)
     local cut = math.min(Session.idle, IDLE_MAX, s.elapsed)
     if cut > 0 then
         s.elapsed = s.elapsed - cut
+        Session.ResetDry()   -- ces minutes sont déjà retirées
         local z = s.zoneSec[ns.zone]
         if z then s.zoneSec[ns.zone] = math.max(0, z - cut) end
     end
     Session.idle = 0
+end
+
+-- Pause sans butin : seulement en extérieur. En donjon ou en raid, on passe souvent plus de
+-- cinq minutes sans rien ramasser et ce temps fait partie du run. Un combat relance le compteur.
+-- Valeur illisible (secrète) = on ne met pas en pause.
+local function DryApplies()
+    return ns.DB.settings.pauseDry and Safe(IsInInstance) == false and Safe(UnitAffectingCombat, "player") == false
+end
+
+-- Ajoute du temps sans butin ; une fois la limite atteinte, retire ces minutes de la session
+local function CountDry(s, delta)
+    dry = dry + delta
+    dryZones[ns.zone] = (dryZones[ns.zone] or 0) + delta
+    if dry < DryLimit() then return end
+    s.elapsed = math.max(0, s.elapsed - dry)
+    for zone, sec in pairs(dryZones) do
+        s.zoneSec[zone] = math.max(0, (s.zoneSec[zone] or 0) - sec)
+    end
+    dryZones = {}
 end
 
 local driver = CreateFrame("Frame")
@@ -161,6 +191,7 @@ driver:SetScript("OnUpdate", function(_, dt)
     local DB = ns.DB
     if not DB then return end
     local s = DB.current
+    if dry > 0 and not DryApplies() then Session.ResetDry() end
     local why = s and Session.AutoPause()
     local afk = why == "afk"
     if s and afk and not wasAFK and s.running then OnAFK(s) end
@@ -170,6 +201,7 @@ driver:SetScript("OnUpdate", function(_, dt)
         s.elapsed = s.elapsed + delta
         s.zoneSec[ns.zone] = (s.zoneSec[ns.zone] or 0) + delta
         if IsActive() then Session.idle = 0 else Session.idle = Session.idle + delta end
+        if DryApplies() then CountDry(s, delta) end
     else
         Session.idle = 0
     end
