@@ -3,6 +3,10 @@
 All notable changes to Honey Ledger, newest first. 0.x versions are betas.
 
 ## [Unreleased]
+- Loot sounds now follow the value of what you loot instead of its color: a small sound from 5 gold, a more cheerful one from 20 gold. Worthless rares such as commissions stay silent.
+- Epic and legendary items still always make their sound.
+- Both amounts can be changed in the Options tab, or with `/hl sound 5 20`.
+- The value is the best of vendor and auction house, so install Auctionator or TSM to hear more of your good drops.
 
 ## [0.6.0] - 2026-12-23
 - New Cyber theme: neon grid and retro sunset.

@@ -56,8 +56,9 @@ end
 local function Record(link, n)
     local id = tonumber(link:match("item:(%d+)"))
     if not id then return end
-    ns.Session.Record("i", id, tonumber(n) or 1)
-    ns.Sounds.Loot(link)
+    n = tonumber(n) or 1
+    ns.Session.Record("i", id, n)
+    ns.Sounds.Loot(link, id, n)
 end
 
 -- Fenêtres où ce qu'on reçoit ne vient pas du farm : courrier, échange, marchand,

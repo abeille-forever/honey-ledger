@@ -160,6 +160,12 @@ local function Handle(msg)
             Util.Print(L.c_theme_example)
         end
     elseif cmd == "sound" then
+        local min, big = rest:gsub(",", "."):match("^([%d%.]+)%s+([%d%.]+)$")
+        if min and ns.Sounds.SetLevels(tonumber(min), tonumber(big)) then
+            Util.Print(ns.Lf("c_sound_levels", min, big))
+            ns.UI.Refresh()
+            return
+        end
         local pick = Is(restN, NO) and "off" or (restN == "aucun" and "off") or restN
         if ns.Sounds.Set(pick) then
             Util.Print(ns.Lf("c_sound_set", pick))

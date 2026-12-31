@@ -72,13 +72,16 @@ en.th_slate, fr.th_slate         = "Slate", "Ardoise"
 en.th_cyber, fr.th_cyber         = "Cyber", "Cyber"
 en.th_kawaii, fr.th_kawaii       = "Kawaii", "Kawaii"
 en.th_rainbow, fr.th_rainbow     = "Rainbow", "Arc-en-ciel"
-en.opt_sound, fr.opt_sound       = "LOOT SOUNDS  |cff808890(rare and better)|r", "SONS DE BUTIN  |cff808890(rare et mieux)|r"
+en.opt_sound, fr.opt_sound       = "LOOT SOUNDS  |cff808890(by value)|r", "SONS DE BUTIN  |cff808890(selon la valeur)|r"
 en.snd_off, fr.snd_off           = "Off", "Aucun"
 en.snd_kawaii, fr.snd_kawaii     = "Kawaii", "Kawaii"
 en.snd_arcade, fr.snd_arcade     = "Arcade", "Arcade"
 en.snd_anime, fr.snd_anime       = "Anime", "Anime"
 en.c_sound_set, fr.c_sound_set   = "loot sounds: %s", "sons de butin : %s"
-en.c_sound_example, fr.c_sound_example = "example: /hl sound kawaii  (off, kawaii, arcade, anime)", "exemple : /hl son kawaii  (off, kawaii, arcade, anime)"
+en.opt_snd_min, fr.opt_snd_min   = "From", "Dès"
+en.opt_snd_big, fr.opt_snd_big   = "gold, bigger from", "po, plus fort dès"
+en.c_sound_levels, fr.c_sound_levels = "sound from %s gold, bigger sound from %s gold", "son à partir de %s po, son plus enjoué à partir de %s po"
+en.c_sound_example, fr.c_sound_example = "example: /hl sound kawaii  (off, kawaii, arcade, anime)  or  /hl sound 5 20  (values in gold)", "exemple : /hl son kawaii  (off, kawaii, arcade, anime)  ou  /hl son 5 20  (valeurs en or)"
 en.opt_size, fr.opt_size         = "WINDOW SIZE", "TAILLE DE LA FENÊTRE"
 en.opt_goal, fr.opt_goal         = "GOAL  (in gold)", "OBJECTIF  (en or)"
 en.opt_ok, fr.opt_ok             = "OK", "OK"
@@ -149,6 +152,7 @@ en.help = [[commands (French commands work too):
   |cffffd133/hl status|r  check the price sources
   |cffffd133/hl theme honey|r  night, honey, slate, cyber, kawaii or rainbow
   |cffffd133/hl sound kawaii|r  loot sounds: off, kawaii, arcade or anime
+  |cffffd133/hl sound 5 20|r  small sound from 5 gold, bigger one from 20
   |cffffd133/hl size 1.2|r  window size
   |cffffd133/hl version|r  show the addon version
   |cffffd133/hl lang en|fr|auto|r  language]]
@@ -168,6 +172,7 @@ fr.help = [[commandes (les commandes en anglais marchent aussi) :
   |cffffd133/hl etat|r  vérifie les sources de prix
   |cffffd133/hl theme miel|r  nuit, miel, ardoise, cyber, kawaii ou arc-en-ciel
   |cffffd133/hl son kawaii|r  sons de butin : off, kawaii, arcade ou anime
+  |cffffd133/hl son 5 20|r  petit son dès 5 po, plus enjoué dès 20
   |cffffd133/hl taille 1.2|r  taille de la fenêtre
   |cffffd133/hl version|r  affiche la version de l'addon
   |cffffd133/hl langue fr|en|auto|r  langue]]

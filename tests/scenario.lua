@@ -445,9 +445,21 @@ cmd("son kawaii"); assert(ns.DB.settings.sound == "kawaii" and #_SOUNDS == 1 and
 _SOUNDS = {}
 ev("CHAT_MSG_LOOT", link("ffffffff", 2589)); ev("CHAT_MSG_LOOT", link("ff1eff00", 6666)); _Tick(1)
 assert(#_SOUNDS == 0, "blanc et vert : pas de son")
+ev("CHAT_MSG_LOOT", link("ff0070dd", 1234)); _Tick(1); assert(#_SOUNDS == 0, "bleu sans valeur : silence")
 ev("CHAT_MSG_LOOT", link("ff0070dd", 7910)); ev("CHAT_MSG_LOOT", link("nIQ4:", 7910)); ev("CHAT_MSG_LOOT", link("ff0070dd", 7910)); _Tick(1)
 assert(#_SOUNDS == 1 and _SOUNDS[1]:find("kawaii_epic", 1, true), "ramassage groupé : un seul son, celui du meilleur objet")
-ev("CHAT_MSG_LOOT", link("ff0070dd", 7910)); _Tick(1); assert(_SOUNDS[2]:find("kawaii_rare", 1, true))
+ev("CHAT_MSG_LOOT", link("ff0070dd", 7910)); _Tick(1); assert(_SOUNDS[2]:find("kawaii_epic", 1, true), "25 po : son enjoué")
+local function heard(msg) _SOUNDS = {}; ev("CHAT_MSG_LOOT", msg); _Tick(1); return _SOUNDS[1] end
+local function pile(n) return "Vous recevez le butin : |cffffffff|Hitem:3820::::::::60:|h[X]|h|rx" .. n .. "." end   -- 0,5 po l'unité
+assert(heard(pile(9)) == nil, "4,5 po : silence"); assert(heard(pile(10)):find("kawaii_rare", 1, true), "5 po : petit son, même blanc")
+assert(heard(pile(39)):find("rare", 1, true)); assert(heard(pile(40)):find("epic", 1, true), "20 po : son enjoué")
+cmd("son 1 3"); assert(heard(pile(2)):find("rare", 1, true) and heard(pile(6)):find("epic", 1, true), "seuils réglables")
+cmd("son 9 2"); assert(ns.DB.settings.soundMin == 1 and ns.DB.settings.soundBig == 3, "seuils inversés refusés")
+ns.UI.main:Show(); ns.UI.SetTab("options"); _Tick(1); local op = ns.UI.main.opt
+op.soundMin:SetText("5"); op.soundBig:SetText("abc"); op.soundBig._script_OnEnterPressed(op.soundBig); assert(ns.DB.settings.soundMin == 1)
+op.soundMin:SetText("5"); op.soundBig:SetText("20"); op.soundBig._script_OnEnterPressed(op.soundBig)
+assert(ns.DB.settings.soundMin == 5 and ns.DB.settings.soundBig == 20, "champs des options")
+local badL = { settings = { soundMin = "x", soundBig = 2 }, ui = {} }; ns.Migrations.Sanitize(badL, ns.defaults); assert(badL.settings.soundMin == 5 and badL.settings.soundBig == 20)
 cmd("sound anime"); _SOUNDS = {}; ev("CHAT_MSG_LOOT", link("ffff8000", 999999)); _Tick(1)
 assert(_SOUNDS[1]:find("anime_legendary", 1, true), "objet inconnu du cache : la couleur du lien suffit")
 _G.MailFrame = { IsShown = function() return true end }; _SOUNDS = {}

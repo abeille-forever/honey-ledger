@@ -86,6 +86,8 @@ local defaults = {
         lang = "auto",             -- "auto" (langue du jeu), "fr" ou "en"
         theme = "night",           -- voir UI/Theme.lua
         sound = "off",             -- sons de butin : "off", "kawaii", "arcade" ou "anime"
+        soundMin = 5,              -- petit son à partir de cette valeur (en or)
+        soundBig = 20,             -- son plus enjoué à partir de cette valeur (en or)
         scale = 1,                 -- taille de la fenêtre (0.8 à 1.5)
     },
     ui = { compactShown = true, minimapShown = true },

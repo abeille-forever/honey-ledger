@@ -52,6 +52,28 @@ function UI.BuildOptions(content, f)
     p.groups.sound = Chips(p, x, y, soundDefs, function(k) ns.Sounds.Set(k); p.groups.sound:Refresh() end,
         function(k) return Settings().sound == k end)
 
+    -- Seuils en or : petit son dès..., son enjoué dès...
+    local function ApplyLevels()
+        local function Num(e) return tonumber(((e:GetText() or ""):gsub(",", "."))) end
+        ns.Sounds.SetLevels(Num(p.soundMin), Num(p.soundBig))
+        p:FillLevels()
+    end
+    local minLabel = Text(p, 10, "muted", "LEFT")
+    minLabel:SetPoint("TOPLEFT", x, y - 28)
+    p.labels[#p.labels + 1] = { minLabel, "opt_snd_min" }
+    p.soundMin = EditBox(p, 40, 20, ApplyLevels)
+    p.soundMin:SetPoint("LEFT", minLabel, "RIGHT", 6, 0)
+    local bigLabel = Text(p, 10, "muted", "LEFT")
+    bigLabel:SetPoint("LEFT", p.soundMin, "RIGHT", 6, 0)
+    p.labels[#p.labels + 1] = { bigLabel, "opt_snd_big" }
+    p.soundBig = EditBox(p, 40, 20, ApplyLevels)
+    p.soundBig:SetPoint("LEFT", bigLabel, "RIGHT", 6, 0)
+    function p:FillLevels()
+        self.soundMin:SetText(tostring(Settings().soundMin))
+        self.soundBig:SetText(tostring(Settings().soundBig))
+    end
+    DOWN = DOWN + 24
+
     x, y = Cell(1, 4, "opt_size", DOWN)
     local sizeDefs = {
         { key = 0.85, label = "S", w = 36 }, { key = 1, label = "M", w = 36 },
@@ -131,6 +153,7 @@ function UI.BuildOptions(content, f)
     -- Les champs de saisie sont remplis à l'ouverture de l'onglet (pas à chaque seconde, pour ne pas effacer ce que tu tapes)
     p:SetScript("OnShow", function()
         p.tsm:SetText(Settings().tsmString or "")
+        p:FillLevels()
         local g = ns.DB.goal
         p.goalAmount:SetText(g and tostring(g.copper / 10000) or "")
     end)

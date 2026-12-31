@@ -11,6 +11,13 @@ function Stats.Pick(t, metric)
     return (t.coin or 0) + (t[metric] or 0)
 end
 
+-- Valeur d'un seul objet (cuivre) : la meilleure entre le marchand et l'HV, taxe retirée
+function Stats.UnitValue(id)
+    local rec = Items.Get(id)
+    local ah = ns.Prices.GetAH(id) or 0
+    return math.max(rec and rec.vendor or 0, ah * (1 - (ns.DB.settings.ahCut or 0)))
+end
+
 -- Or par heure (nil tant que la session est trop courte pour être parlante)
 function Stats.Rate(total, sec)
     if not sec or sec < 10 then return nil end

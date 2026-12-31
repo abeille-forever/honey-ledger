@@ -70,6 +70,7 @@ function Migrations.Sanitize(db, defaults)
     s.scale = (scale and scale >= 0.8 and scale <= 1.5) and scale or d.scale
     local cut = tonumber(s.ahCut)
     s.ahCut = (cut and cut >= 0 and cut < 1) and cut or d.ahCut
+    if not ns.Sounds.ValidLevels(s.soundMin, s.soundBig) then s.soundMin, s.soundBig = d.soundMin, d.soundBig end
     if type(s.tsmString) ~= "string" or s.tsmString == "" then s.tsmString = d.tsmString end
     for _, key in ipairs({ "autostart", "pauseResting", "pauseTaxi", "pauseAFK", "splitInstance", "countPushed" }) do
         if type(s[key]) ~= "boolean" then s[key] = d[key] end
