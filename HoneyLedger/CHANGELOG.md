@@ -3,6 +3,12 @@
 All notable changes to Honey Ledger, newest first. 0.x versions are betas.
 
 ## [Unreleased]
+- New: point at a mob to see what it really gave you: average value per kill (coins, items and skinning), number of kills and best drop. It fills up as you farm, so a mob you never killed shows nothing.
+- Only your own loot counts, and each corpse in an area loot is credited to the right mob.
+- Known limit: in dungeons and raids the game hides mobs from addons, so nothing is recorded there.
+- New option: Mob value in its tooltip, on by default. You can also type `/hl mobs off`, or `/hl mobs reset` to start over.
+- Reminder: loot sounds are off by default. Pick a pack in the Options tab.
+- The window is slightly taller to fit the new option.
 
 ## [0.6.1] - 2026-12-31
 - New option: Pause when not looting, on by default. Outdoors, after 5 minutes without loot or combat, the timer stops and those minutes are removed from the session. It resumes at your next loot or fight. The status shows "Paused: no loot".

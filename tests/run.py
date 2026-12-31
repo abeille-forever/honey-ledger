@@ -120,6 +120,15 @@ UnitChannelInfo = function() return nil end
 IsInInstance = function() return _INST end
 GetInstanceInfo = function() return "x", "party", 1, "", 5, 0, false, _INSTID end
 UnitIsDeadOrGhost = function() return _DEAD end
+-- loot window: _LOOT = { { link=..., coin=bool, src={guid, n, ...} }, ... }
+_LOOT = {}
+GetNumLootItems = function() return #_LOOT end
+GetLootSlotType = function(i) return _LOOT[i].coin and 2 or 1 end
+GetLootSlotLink = function(i) return _LOOT[i].link end
+GetLootSourceInfo = function(i) return table.unpack(_LOOT[i].src) end
+UnitGUID = function(u) return u == "player" and "Player-1-ME" or (u == "pet" and "Pet-0-1-1-1-416-AA") or nil end
+Enum = { TooltipDataType = { Unit = 2 } }
+TooltipDataProcessor = { AddTooltipPostCall = function(kind, fn) _UNITTIP = fn end }
 SlashCmdList = {}
 _LOCALE = "frFR"
 function GetLocale() return _LOCALE end

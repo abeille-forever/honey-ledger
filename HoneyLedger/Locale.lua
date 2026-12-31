@@ -134,6 +134,12 @@ en.opt_t_afk, fr.opt_t_afk   = "Pause when AFK", "Pause quand je suis AFK"
 en.opt_t_dry, fr.opt_t_dry   = "Pause when not looting (outdoors)", "Pause sans butin (en extérieur)"
 en.c_dry_set, fr.c_dry_set   = "pause after %s min without loot (outdoors).", "pause après %s min sans butin (en extérieur)."
 en.c_dry_example, fr.c_dry_example = "example: /hl noloot 5  (minutes, 1 to 60)  or  /hl noloot off", "exemple : /hl sansbutin 5  (minutes, de 1 à 60)  ou  /hl sansbutin off"
+en.opt_t_mobs, fr.opt_t_mobs = "Mob value in its tooltip", "Valeur du monstre dans l'infobulle"
+en.mob_value, fr.mob_value   = "Honey Ledger: per kill", "Honey Ledger : par monstre tué"
+en.mob_kills, fr.mob_kills   = "(kills: %d)", "(tués : %d)"
+en.mob_best, fr.mob_best     = "Best drop", "Meilleur butin"
+en.c_mobs_reset, fr.c_mobs_reset = "mob values restarted from zero.", "valeurs des monstres remises à zéro."
+en.c_mobs_example, fr.c_mobs_example = "example: /hl mobs on  |  off  |  reset", "exemple : /hl monstres on  |  off  |  reset"
 en.opt_t_split, fr.opt_t_split = "New session for each instance", "Nouvelle session par instance"
 en.c_db_newer, fr.c_db_newer = "your saved data comes from a newer version of the addon. Please update Honey Ledger.", "tes données viennent d'une version plus récente de l'addon. Mets Honey Ledger à jour."
 en.c_db_error, fr.c_db_error = "could not convert your saved data (step %s): %s. Please report this bug.", "impossible de convertir tes données (étape %s) : %s. Signale ce bug s'il te plaît."
@@ -153,6 +159,7 @@ en.help = [[commands (French commands work too):
   |cffffd133/hl auto on|off|r  auto-start on the first loot
   |cffffd133/hl rest on|off|r  auto-pause in rested areas
   |cffffd133/hl noloot 5|r  pause after 5 minutes without loot, outdoors  (|cffffd133noloot off|r to disable)
+  |cffffd133/hl mobs on|off|r  what each mob gave you, in its tooltip  (|cffffd133mobs reset|r to start over)
   |cffffd133/hl received on|off|r  also count "received" items (quests, purchases)
   |cffffd133/hl status|r  check the price sources
   |cffffd133/hl theme honey|r  night, honey, slate, cyber, kawaii or rainbow
@@ -174,6 +181,7 @@ fr.help = [[commandes (les commandes en anglais marchent aussi) :
   |cffffd133/hl auto on|off|r  démarrage automatique au premier butin
   |cffffd133/hl repos on|off|r  pause auto en zone de repos
   |cffffd133/hl sansbutin 5|r  pause après 5 minutes sans butin, en extérieur  (|cffffd133sansbutin off|r pour couper)
+  |cffffd133/hl monstres on|off|r  ce que chaque monstre t'a rapporté, dans son infobulle  (|cffffd133monstres reset|r pour repartir de zéro)
   |cffffd133/hl recus on|off|r  compter aussi les objets "reçus" (quêtes, achats)
   |cffffd133/hl etat|r  vérifie les sources de prix
   |cffffd133/hl theme miel|r  nuit, miel, ardoise, cyber, kawaii ou arc-en-ciel

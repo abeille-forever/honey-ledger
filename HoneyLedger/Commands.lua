@@ -17,6 +17,7 @@ local ALIASES = {
     auto     = { "auto", "automatique" },
     rest     = { "repos", "rest", "resting" },
     dry      = { "sansbutin", "noloot", "dry" },
+    mobs     = { "monstre", "monstres", "mob", "mobs", "monster", "monsters" },
     received = { "recus", "recu", "received", "pushed" },
     status   = { "etat", "status", "state", "info" },
     lang     = { "lang", "langue", "language" },
@@ -153,6 +154,18 @@ local function Handle(msg)
             Util.Print(ns.Lf("c_toggled", rawCmd, v and L.word_on or L.word_off))
         else
             Util.Print(L.c_dry_example)
+        end
+        ns.UI.Refresh()
+    elseif cmd == "mobs" then
+        local v = OnOff(restN)
+        if Is(restN, GOAL_ZERO) then
+            ns.Mobs.Reset()
+            Util.Print(L.c_mobs_reset)
+        elseif v ~= nil then
+            DB.settings.mobTooltip = v
+            Util.Print(ns.Lf("c_toggled", rawCmd, v and L.word_on or L.word_off))
+        else
+            Util.Print(L.c_mobs_example)
         end
         ns.UI.Refresh()
     elseif cmd == "status" then

@@ -85,6 +85,7 @@ local defaults = {
         dryMinutes = 5,            -- au bout de combien de minutes sans butin
         splitInstance = true,      -- nouvelle session à chaque entrée ou sortie d'instance
         countPushed = false,       -- compter aussi les objets "reçus" (quêtes, achats)
+        mobTooltip = true,         -- valeur du monstre dans son infobulle
         lang = "auto",             -- "auto" (langue du jeu), "fr" ou "en"
         theme = "night",           -- voir UI/Theme.lua
         sound = "off",             -- sons de butin : "off", "kawaii", "arcade" ou "anime"
@@ -94,6 +95,7 @@ local defaults = {
     },
     ui = { compactShown = true, minimapShown = true },
     history = {},
+    mobs = {},                     -- butin par monstre : [id] = { kills, coin, items = { [objet] = nombre } }
     items = {},
 }
 

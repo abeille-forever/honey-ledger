@@ -74,9 +74,16 @@ function Migrations.Sanitize(db, defaults)
     s.dryMinutes = (dry and dry >= 1 and dry <= 60) and dry or d.dryMinutes
     if not ns.Sounds.ValidLevels(s.soundMin, s.soundBig) then s.soundMin, s.soundBig = d.soundMin, d.soundBig end
     if type(s.tsmString) ~= "string" or s.tsmString == "" then s.tsmString = d.tsmString end
-    for _, key in ipairs({ "autostart", "pauseResting", "pauseTaxi", "pauseAFK", "pauseDry", "splitInstance", "countPushed" }) do
+    for _, key in ipairs({ "autostart", "pauseResting", "pauseTaxi", "pauseAFK", "pauseDry", "splitInstance",
+        "countPushed", "mobTooltip" }) do
         if type(s[key]) ~= "boolean" then s[key] = d[key] end
     end
     if type(db.goal) == "table" and not (tonumber(db.goal.copper) and db.goal.copper > 0) then db.goal = nil end
+    if type(db.mobs) ~= "table" then db.mobs = {} end
+    for npc, m in pairs(db.mobs) do
+        if type(m) ~= "table" or type(m.kills) ~= "number" or type(m.coin) ~= "number" or type(m.items) ~= "table" then
+            db.mobs[npc] = nil
+        end
+    end
     if type(db.history) ~= "table" then db.history = {} end
 end

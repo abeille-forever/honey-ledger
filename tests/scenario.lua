@@ -508,3 +508,45 @@ cmd("noloot 5"); assert(ns.DB.settings.pauseDry and ns.DB.settings.dryMinutes ==
 local t10 = ns.UI.main.opt.toggles[10]; t10._script_OnClick(t10); assert(ns.DB.settings.pauseDry == false); t10._script_OnClick(t10)
 cmd("stop"); ns.DB.history = {}
 print("OK 0.6.1 pause sans butin")
+-- 0.7.0 : valeur par monstre
+local M = ns.Mobs
+local function guid(npc, n) return "Creature-0-4615-1-3278-" .. npc .. "-" .. n end
+local function slot(id, ...) return { link = "|cffffffff|Hitem:" .. id .. "::::::::60:|h[X]|h|r", src = { ... } } end
+local function got(id, n) ev("CHAT_MSG_LOOT", "Vous recevez le butin : |cffffffff|Hitem:" .. id .. "::::::::60:|h[X]|h|rx" .. n .. ".") end
+assert(M.NpcID(guid(3456, "A")) == 3456 and M.NpcID("GameObject-0-1-1-1-55-A") == nil and M.NpcID("Player-1-ME") == nil)
+assert(M.Summary(3456) == nil, "jamais tué : rien")
+-- ramassage de zone : deux monstres différents, une pile mélangée, des pièces
+_LOOT = { { coin = true, src = { guid(3456, "A"), 100, guid(99, "B"), 300 } }, slot(4306, guid(3456, "A"), 1, guid(99, "B"), 2) }
+ev("LOOT_READY"); got(4306, 3); ev("CHAT_MSG_MONEY", "Vous recevez le butin : 4 Argent")
+local a, b = M.Summary(3456), M.Summary(99)
+assert(a.kills == 1 and a.value == 100 + 900 and b.value == 300 + 1800, "chacun son butin")
+assert(a.best == 4306 and a.bestCount == 1)
+-- même cadavre rouvert ou dépecé : pas un monstre de plus
+_LOOT = { slot(2770, guid(3456, "A"), 1) }; ev("LOOT_READY"); ev("LOOT_READY"); got(2770, 1)
+assert(M.Summary(3456).kills == 1 and M.Summary(3456).value == 2100, "le dépeçage s'ajoute au même monstre")
+-- objet gagné par un autre : jamais confirmé dans le chat, jamais compté
+_LOOT = { slot(7910, guid(3456, "C"), 1) }; ev("LOOT_READY"); assert(M.Summary(3456).kills == 2 and M.Summary(3456).value == 1050)
+-- cadavre vide tué par moi ou mon familier ; pas ceux des autres ; pas compté deux fois
+ev("PARTY_KILL", "Player-1-ME", guid(3456, "D")); ev("PARTY_KILL", "Pet-0-1-1-1-416-AA", guid(3456, "E")); ev("PARTY_KILL", "Player-1-BOB", guid(3456, "F")); ev("PARTY_KILL", "Player-1-ME", guid(3456, "C"))
+assert(M.Summary(3456).kills == 4)
+-- minerai juste après : ne va pas au monstre
+_LOOT = { slot(2770, "GameObject-0-1-1-1-55-A", 2) }; local before = ns.DB.mobs[3456].items[2770]
+ev("LOOT_READY"); got(2770, 2); assert(ns.DB.mobs[3456].items[2770] == before, "un filon n'est pas un monstre")
+-- provenance trop vieille
+_LOOT = { slot(3820, guid(3456, "C"), 1) }; ev("LOOT_READY"); _Tick(200); got(3820, 1); assert(ns.DB.mobs[3456].items[3820] == nil)
+-- valeurs secrètes (instance) : aucune erreur, rien de noté
+rawset(_G, "issecretvalue", function(v) return v == SECRET end)
+_LOOT = { slot(7910, SECRET, 1), { coin = true, src = { SECRET, SECRET } } }; ev("LOOT_READY"); got(7910, 1); ev("CHAT_MSG_MONEY", "Vous recevez le butin : 4 Argent")
+ev("PARTY_KILL", SECRET, SECRET); assert(ns.DB.mobs[3456].items[7910] == nil and ns.DB.mobs[3456].kills == 4)
+-- infobulle
+local lines = {}; local oldTip = GameTooltip
+GameTooltip = { AddDoubleLine = function(_, l, r) lines[#lines + 1] = l .. " " .. r end }
+_UNITTIP(GameTooltip, { guid = SECRET }); _UNITTIP(GameTooltip, {}); _UNITTIP(GameTooltip, { guid = guid(777, "A") }); assert(#lines == 0)
+_UNITTIP(GameTooltip, { guid = guid(3456, "Z") }); assert(#lines == 2 and lines[1]:find("4", 1, true) and lines[2]:find("Minerai", 1, true), table.concat(lines, "/"))
+lines = {}; cmd("monstres off"); _UNITTIP(GameTooltip, { guid = guid(3456, "Z") }); assert(#lines == 0); cmd("mobs on")
+lines = {}; _UNITTIP({}, { guid = guid(3456, "Z") }); assert(#lines == 0, "seulement l'infobulle principale")
+GameTooltip = oldTip; rawset(_G, "issecretvalue", nil)
+local t11 = ns.UI.main.opt.toggles[11]; t11._script_OnClick(t11); assert(ns.DB.settings.mobTooltip == false); t11._script_OnClick(t11)
+local badM = { settings = {}, ui = {}, mobs = { [1] = "x", [2] = { kills = 1, coin = 0, items = {} } } }; ns.Migrations.Sanitize(badM, ns.defaults); assert(badM.mobs[1] == nil and badM.mobs[2])
+cmd("mobs reset"); assert(next(ns.DB.mobs) == nil); cmd("stop"); ns.DB.history = {}; _LOOT = {}
+print("OK 0.7.0 valeur par monstre")

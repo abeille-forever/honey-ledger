@@ -58,6 +58,7 @@ local function Record(link, n)
     if not id then return end
     n = tonumber(n) or 1
     ns.Session.Record("i", id, n)
+    ns.Mobs.Item(id, n)
     ns.Sounds.Loot(link, id, n)
 end
 
@@ -93,5 +94,8 @@ ns.RegisterEvent("CHAT_MSG_MONEY", function(_, msg)
     local text = Match(moneyPats, msg)
     if not text then return end
     local amount = ParseCoins(text)
-    if amount > 0 then ns.Session.Record("c", nil, nil, amount) end
+    if amount > 0 then
+        ns.Session.Record("c", nil, nil, amount)
+        ns.Mobs.Coins(amount)
+    end
 end)

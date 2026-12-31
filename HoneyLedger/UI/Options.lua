@@ -139,7 +139,8 @@ function UI.BuildOptions(content, f)
     T(9, "opt_t_minimap", function() return ns.DB.ui.minimapShown end, function(v) UI.SetMinimap(v) end)
 
     T(10, "opt_t_dry", function() return Settings().pauseDry end, function(v) Settings().pauseDry = v end)
-    local ORDER = { 1, 2, 3, 4, 10, 5, 6, 7, 8, 9 }   -- ordre à l'écran : les pauses restent ensemble
+    T(11, "opt_t_mobs", function() return Settings().mobTooltip end, function(v) Settings().mobTooltip = v end)
+    local ORDER = { 1, 2, 3, 4, 10, 5, 6, 7, 8, 9, 11 }   -- ordre à l'écran : les pauses restent ensemble
 
     -- Place les cases selon que TSM est présent ou non (sans TSM, le bloc "prix TSM" disparaît)
     local laid
