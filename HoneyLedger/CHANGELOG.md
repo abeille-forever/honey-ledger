@@ -3,6 +3,8 @@
 All notable changes to Honey Ledger, newest first. 0.x versions are betas.
 
 ## [Unreleased]
+
+## [0.7.0] - 2027-01-01
 - New: point at a mob to see what it really gave you: average value per kill (coins, items and skinning), number of kills and best drop. It fills up as you farm, so a mob you never killed shows nothing.
 - Only your own loot counts, and each corpse in an area loot is credited to the right mob.
 - Known limit: in dungeons and raids the game hides mobs from addons, so nothing is recorded there.
