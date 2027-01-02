@@ -94,6 +94,7 @@ en.opt_src_none, fr.opt_src_none = "Auctionator not found: install it for AH val
 en.opt_t_fee, fr.opt_t_fee       = "Subtract the AH fee (5 %)", "Retirer la taxe de l'HV (5 %)"
 en.opt_t_auto, fr.opt_t_auto     = "Start on the first loot", "Démarrer au premier butin"
 en.opt_t_rest, fr.opt_t_rest     = "Pause in rested areas", "Pause en zone de repos"
+en.opt_t_opened, fr.opt_t_opened = "Count opened crates and bags", "Compter les caisses ouvertes"
 en.opt_t_recv, fr.opt_t_recv     = "Count received items", "Compter les objets reçus"
 en.opt_t_bar, fr.opt_t_bar       = "Show the mini bar", "Afficher la mini-barre"
 en.opt_t_minimap, fr.opt_t_minimap = "Show the minimap button", "Bouton sur la minicarte"
@@ -160,6 +161,7 @@ en.help = [[commands (French commands work too):
   |cffffd133/hl rest on|off|r  auto-pause in rested areas
   |cffffd133/hl noloot 5|r  pause after 5 minutes without loot, outdoors  (|cffffd133noloot off|r to disable)
   |cffffd133/hl mobs on|off|r  what each mob gave you, in its tooltip  (|cffffd133mobs reset|r to start over)
+  |cffffd133/hl crates on|off|r  also count what you open from your bags (Real crates, lockboxes)
   |cffffd133/hl received on|off|r  also count "received" items (quests, purchases)
   |cffffd133/hl status|r  check the price sources
   |cffffd133/hl theme honey|r  night, honey, slate, cyber, kawaii or rainbow
@@ -182,6 +184,7 @@ fr.help = [[commandes (les commandes en anglais marchent aussi) :
   |cffffd133/hl repos on|off|r  pause auto en zone de repos
   |cffffd133/hl sansbutin 5|r  pause après 5 minutes sans butin, en extérieur  (|cffffd133sansbutin off|r pour couper)
   |cffffd133/hl monstres on|off|r  ce que chaque monstre t'a rapporté, dans son infobulle  (|cffffd133monstres reset|r pour repartir de zéro)
+  |cffffd133/hl caisses on|off|r  compter aussi ce que tu ouvres dans tes sacs (caisses des Réaux, coffrets)
   |cffffd133/hl recus on|off|r  compter aussi les objets "reçus" (quêtes, achats)
   |cffffd133/hl etat|r  vérifie les sources de prix
   |cffffd133/hl theme miel|r  nuit, miel, ardoise, cyber, kawaii ou arc-en-ciel

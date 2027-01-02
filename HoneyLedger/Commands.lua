@@ -18,6 +18,7 @@ local ALIASES = {
     rest     = { "repos", "rest", "resting" },
     dry      = { "sansbutin", "noloot", "dry" },
     mobs     = { "monstre", "monstres", "mob", "mobs", "monster", "monsters" },
+    opened   = { "caisses", "caisse", "crates", "crate", "opened", "ouverts" },
     received = { "recus", "recu", "received", "pushed" },
     status   = { "etat", "status", "state", "info" },
     lang     = { "lang", "langue", "language" },
@@ -135,12 +136,12 @@ local function Handle(msg)
         else
             Util.Print(L.c_cut_example)
         end
-    elseif cmd == "auto" or cmd == "rest" or cmd == "received" then
+    elseif cmd == "auto" or cmd == "rest" or cmd == "received" or cmd == "opened" then
         local v = OnOff(restN)
         if v == nil then
             Util.Print(ns.Lf("c_onoff", rawCmd))
         else
-            local key = (cmd == "auto" and "autostart") or (cmd == "rest" and "pauseResting") or "countPushed"
+            local key = ({ auto = "autostart", rest = "pauseResting", received = "countPushed", opened = "countOpened" })[cmd]
             DB.settings[key] = v
             Util.Print(ns.Lf("c_toggled", rawCmd, v and L.word_on or L.word_off))
         end

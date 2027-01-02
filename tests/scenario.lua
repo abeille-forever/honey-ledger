@@ -550,3 +550,22 @@ local t11 = ns.UI.main.opt.toggles[11]; t11._script_OnClick(t11); assert(ns.DB.s
 local badM = { settings = {}, ui = {}, mobs = { [1] = "x", [2] = { kills = 1, coin = 0, items = {} } } }; ns.Migrations.Sanitize(badM, ns.defaults); assert(badM.mobs[1] == nil and badM.mobs[2])
 cmd("mobs reset"); assert(next(ns.DB.mobs) == nil); cmd("stop"); ns.DB.history = {}; _LOOT = {}
 print("OK 0.7.0 valeur par monstre")
+-- 0.7.1 : caisses ouvertes dans les sacs
+local function ses() return ns.DB.current and #ns.DB.current.events or 0 end
+local BOX = "Item-4615-0-40000001ABCD"
+local function money() ev("CHAT_MSG_MONEY", "Vous recevez le butin : 4 Argent") end
+cmd("stop"); assert(ns.DB.settings.countOpened == false)
+_LOOT = { slot(7910, BOX, 1), { coin = true, src = { BOX, 400 } } }
+ev("LOOT_READY"); ev("LOOT_CLOSED"); got(7910, 1); money(); assert(ns.DB.current == nil, "une caisse ne démarre même pas de session")
+cmd("start"); ev("LOOT_READY"); _Tick(60); got(7910, 1); money(); assert(ses() == 0, "fenêtre restée ouverte longtemps"); ev("LOOT_CLOSED")
+ev("LOOT_READY"); ev("LOOT_CLOSED"); ev("LOOT_READY"); ev("LOOT_CLOSED"); got(7910, 1); got(7910, 1); assert(ses() == 0, "deux caisses à la suite")
+_LOOT = { slot(7910, guid(3456, "Q"), 1), { coin = true, src = { guid(3456, "Q"), 400 } } }
+ev("LOOT_READY"); ev("LOOT_CLOSED"); got(7910, 1); money(); assert(ses() == 2, "un monstre juste après compte bien")
+_LOOT = { slot(7910, BOX, 1) }; ev("LOOT_READY"); ev("LOOT_CLOSED"); _Tick(10); got(7910, 1); assert(ses() == 3, "plus tard : normal")
+_LOOT = { slot(7910, nil, 1) }; ev("LOOT_READY"); ev("LOOT_OPENED", true, true); got(7910, 1); assert(ses() == 3, "le jeu dit que ça vient d'un objet"); ev("LOOT_CLOSED")
+_Tick(10); rawset(_G, "issecretvalue", function(v) return v == SECRET end)
+_LOOT = { slot(7910, SECRET, 1) }; ev("LOOT_READY"); ev("LOOT_OPENED", SECRET, SECRET); got(7910, 1); assert(ses() == 4, "illisible : on compte"); ev("LOOT_CLOSED"); rawset(_G, "issecretvalue", nil)
+cmd("caisses on"); assert(ns.DB.settings.countOpened); _LOOT = { slot(7910, BOX, 1) }; ev("LOOT_READY"); got(7910, 1); assert(ses() == 5, "option activée"); ev("LOOT_CLOSED"); cmd("crates off")
+local t12 = ns.UI.main.opt.toggles[12]; t12._script_OnClick(t12); assert(ns.DB.settings.countOpened); t12._script_OnClick(t12); assert(not ns.DB.settings.countOpened)
+cmd("stop"); ns.DB.history = {}; ns.Mobs.Reset(); _LOOT = {}
+print("OK 0.7.1 caisses")

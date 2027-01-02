@@ -84,6 +84,7 @@ local defaults = {
         pauseDry = true,           -- pause auto en extérieur quand on ne ramasse rien
         dryMinutes = 5,            -- au bout de combien de minutes sans butin
         splitInstance = true,      -- nouvelle session à chaque entrée ou sortie d'instance
+        countOpened = false,       -- compter le contenu des objets ouverts dans les sacs (caisses, coffrets)
         countPushed = false,       -- compter aussi les objets "reçus" (quêtes, achats)
         mobTooltip = true,         -- valeur du monstre dans son infobulle
         lang = "auto",             -- "auto" (langue du jeu), "fr" ou "en"

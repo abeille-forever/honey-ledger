@@ -57,7 +57,7 @@ local function Record(link, n)
     local id = tonumber(link:match("item:(%d+)"))
     if not id then return end
     n = tonumber(n) or 1
-    ns.Session.Record("i", id, n)
+    if not ns.Loot.FromContainer(id) then ns.Session.Record("i", id, n) end
     ns.Mobs.Item(id, n)
     ns.Sounds.Loot(link, id, n)
 end
@@ -78,6 +78,52 @@ function Loot.Blocked()
     return nil
 end
 
+---------------------------------------------------------------------------
+-- Objets ouverts dans les sacs (caisses achetées avec des Réaux, coffrets, coquillages...) :
+-- leur contenu n'est pas du farm de la zone. La fenêtre de butin dit d'où vient chaque objet ;
+-- on retient ceux qui sortent d'un objet, puis on ignore le message du chat correspondant.
+---------------------------------------------------------------------------
+local AFTER_CLOSE = 5          -- le chat peut arriver un peu après la fermeture de la fenêtre
+local COIN_SLOT = 2            -- GetLootSlotType : emplacement de pièces
+local opened = {}              -- [id ou "coins"] = heure de fermeture (math.huge tant que la fenêtre est ouverte)
+
+local function Plain(v)
+    if v == nil or (issecretvalue and issecretvalue(v)) then return nil end
+    return v
+end
+
+local function CloseWindow()
+    local now = GetTime()
+    for key, t in pairs(opened) do
+        if t == math.huge then opened[key] = now elseif now - t > AFTER_CLOSE then opened[key] = nil end
+    end
+end
+
+-- fromItem : vrai si le jeu dit lui-même que la fenêtre vient d'un objet (LOOT_OPENED)
+local function ReadWindow(fromItem)
+    if not GetNumLootItems or not GetLootSourceInfo then return end
+    for slot = 1, Plain(GetNumLootItems()) or 0 do
+        local link = Plain(GetLootSlotLink(slot))
+        local key = type(link) == "string" and tonumber(link:match("item:(%d+)"))
+        if Plain(GetLootSlotType(slot)) == COIN_SLOT then key = "coins" end
+        if key then
+            local guid = Plain((GetLootSourceInfo(slot)))
+            local isItem = fromItem or (type(guid) == "string" and guid:find("^Item%-") ~= nil)
+            opened[key] = isItem and math.huge or nil
+        end
+    end
+end
+
+ns.RegisterEvent("LOOT_READY", function() CloseWindow(); ReadWindow(false) end)
+ns.RegisterEvent("LOOT_OPENED", function(_, _, isFromItem) if Plain(isFromItem) == true then ReadWindow(true) end end)
+ns.RegisterEvent("LOOT_CLOSED", CloseWindow)
+
+-- Ce butin sort-il d'un objet ouvert dans les sacs, alors qu'on ne veut pas le compter ?
+function Loot.FromContainer(key)
+    local t = opened[key]
+    return not ns.DB.settings.countOpened and t ~= nil and GetTime() - t <= AFTER_CLOSE
+end
+
 ns.RegisterEvent("CHAT_MSG_LOOT", function(_, msg)
     if not ns.DB or not IsSafe(msg) or Loot.Blocked() then return end
     local link, n = Match(lootMulti, msg)
@@ -94,7 +140,7 @@ ns.RegisterEvent("CHAT_MSG_MONEY", function(_, msg)
     local text = Match(moneyPats, msg)
     if not text then return end
     local amount = ParseCoins(text)
-    if amount > 0 then
+    if amount > 0 and not Loot.FromContainer("coins") then
         ns.Session.Record("c", nil, nil, amount)
         ns.Mobs.Coins(amount)
     end

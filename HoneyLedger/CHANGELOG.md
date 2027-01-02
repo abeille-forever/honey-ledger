@@ -3,6 +3,9 @@
 All notable changes to Honey Ledger, newest first. 0.x versions are betas.
 
 ## [Unreleased]
+- Changed: what you open from your bags (Undermine Supply Crates bought with Reals, lockboxes, clams) no longer counts in your session. It was credited to the zone you were standing in, which made its gold per hour wrong.
+- New option: Count opened crates and bags, off by default. You can also type `/hl crates on`.
+- Sessions already saved are not changed.
 
 ## [0.7.0] - 2027-01-01
 - New: point at a mob to see what it really gave you: average value per kill (coins, items and skinning), number of kills and best drop. It fills up as you farm, so a mob you never killed shows nothing.

@@ -140,7 +140,8 @@ function UI.BuildOptions(content, f)
 
     T(10, "opt_t_dry", function() return Settings().pauseDry end, function(v) Settings().pauseDry = v end)
     T(11, "opt_t_mobs", function() return Settings().mobTooltip end, function(v) Settings().mobTooltip = v end)
-    local ORDER = { 1, 2, 3, 4, 10, 5, 6, 7, 8, 9, 11 }   -- ordre à l'écran : les pauses restent ensemble
+    T(12, "opt_t_opened", function() return Settings().countOpened end, function(v) Settings().countOpened = v end)
+    local ORDER = { 1, 2, 3, 4, 10, 5, 6, 7, 12, 8, 9, 11 }   -- ordre à l'écran : les pauses restent ensemble
 
     -- Place les cases selon que TSM est présent ou non (sans TSM, le bloc "prix TSM" disparaît)
     local laid
@@ -151,7 +152,7 @@ function UI.BuildOptions(content, f)
         for i, n in ipairs(ORDER) do
             local t = p.toggles[n]
             t:ClearAllPoints()
-            t:SetPoint("TOPLEFT", p, "TOPLEFT", COL_W + 6, base - (i - 1) * 22)
+            t:SetPoint("TOPLEFT", p, "TOPLEFT", COL_W + 6, base - (i - 1) * 20)
         end
     end
 
